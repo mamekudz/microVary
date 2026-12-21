@@ -1,8 +1,99 @@
 선언적 변형 관리, 구조화된 데이터 변환 및 플랫폼 독립적인 코드 생성을 위한 범용 프레임워크입니다.
 
-JavaScript 라이브러리가 구현되었습니다. 이름 있는 모델, 메서드를 포함한 동적 정의, Gulp 어댑터, CLI 및 TypeScript 선언을 제공합니다. 엔진에 독립적인 코어가 소스를 생성합니다. C#·PHP·C++ 포트와 일반적인 상속·병합 처리는 향후 작업입니다.
+JavaScript 라이브러리가 구현되었습니다. 이름 있는 모델, 메서드를 포함한 동적 정의, Gulp 어댑터, CLI 및 TypeScript 선언을 제공합니다. 엔진에 독립적인 코어가 소스를 생성합니다. C#·PHP·C++ 포트와 일반적인 매개변수 재귀 병합는 향후 작업입니다.
 
 npm 패키지는 `gulp-mu-vary`, CLI는 `muvary`입니다. MIT 라이선스를 적용합니다. 코어는 Gulp나 Node.js 없이 브라우저에서 동작하도록 설계할 예정입니다.
+
+### 0.2.0의 새로운 기능 구조화된 데이터
+
+중첩 객체, 배열, 숫자, 불리언 및 null을 유지합니다. `<farben.familien.F1S/>`는 자체 데이터 필드를 읽고 `<value json/>`는 문자열을 이스케이프하여 전체 값을 직렬화합니다. iftype으로 타입을 검사합니다.
+
+```javascript
+import { Generate, Render } from 'gulp-mu-vary/core';
+
+// Selected original Bolo Cube values, not the complete palette.
+const parameters = {
+  Neu: { farben: {
+    stein: 0xeae8e2,
+    familien: { F1S: 0x6dadff, F2S: 0x53a0ff }
+  } }
+};
+const template = '{"id":<idName json/>,"farben":<farben json/>}';
+const data = Generate(parameters, template, { format: 'data' });
+console.log(data.Neu.farben.familien.F1S); // 7187967
+const json = Generate(parameters, template, { format: 'json' });
+const hex = Render('<farben.stein format="hex" prefix="0x"/>', parameters.Neu);
+console.log(hex); // 0xeae8e2
+```
+
+기본값은 text입니다. json은 모델별 JSON 문자열을, data는 네이티브 데이터를 반환합니다. Render는 파일이나 eval 없이 단일 컨텍스트를 처리합니다. 엄격한 JSON은 메서드와 16진수 리터럴을 허용하지 않습니다. 숫자 형식은 decimal, hex, HEX, bin, oct, fixed, scientific이며 precision, width, prefix를 지정할 수 있습니다.
+
+[Bolo 예제](https://github.com/mamekudz/microVary/tree/main/examples/bolo-cube). 반복 구문, 일반적인 매개변수 재귀 병합 및 재사용 가능한 컴파일은 아직 미구현입니다. Oxyd 모델 상속은 아래의 조합 API를 명시적으로 호출하여 사용할 수 있습니다.
+
+
+### 0.2.0의 Oxyd 상속
+
+ComposeModels와 ResolveModelGraph는 다중 상속과 가상 기반 모델을 구현합니다. ComposeModelSources는 확장이 끝난 완전한 원본 소스를 메모리에서 처리합니다. 빨간 구슬은 NGPlayerMarbleModel과 OXPlayerColorRedControlModel을 상속하며 두 경로 모두 OXBaseModel로 이어집니다. 가상 모델도 속성, 리소스 및 메서드를 제공합니다.
+
+```javascript
+import { ComposeModelSources } from 'gulp-mu-vary/model-source';
+
+// sourcesById: complete expanded original sources, including all bases/usings.
+function ComposeOriginalMarbles(sourcesById) {
+  const plan = ComposeModelSources(sourcesById, {
+    variants: ['WJS', 'W2D'],
+    duplicateKeys: 'last' // Explicit compatibility with duplicate original fields.
+  });
+  console.log(plan.models.NGPlayerMarbleRedActor.modelInfo.inherits);
+  // ['NGPlayerMarbleModel', 'OXPlayerColorRedControlModel']
+  console.log(plan.methods.NGPlayerMarbleRedActor_OnConfig.body.source);
+  return plan;
+}
+```
+
+원본 순서는 반복 탐색으로 결정됩니다. 속성은 마지막 선언 전체를, 설정은 입력 순서의 첫 선언을 사용합니다. 메서드는 모델 이름으로 한정되며 기반 메서드를 자동 호출하지 않습니다. 결과에는 호스트용 테이블과 디스패치 소스가 포함됩니다. 리소스 로딩, 구체적인 엔진 서비스, i18x 및 microJS2CS는 별도 단계입니다.
+
+코어에는 런타임 의존성이 없으며 별도 모델 소스 파서는 Acorn을 사용합니다. [완전한 원본 예제 및 비교](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
+
+### 메모리에서 직접 구슬 생성
+
+원본의 여덟 항목을 JavaScript 객체로 전달하고 원본 OnConfig 메서드를 문자열로 사용합니다. 이것은 명시된 발췌이며 완전한 액터 모델이 아닙니다. Generate는 Gulp나 파일 접근 없이 메모리에 소스 문자열 여덟 개를 생성합니다.
+
+```javascript
+import { Generate, Expand } from 'gulp-mu-vary/core';
+
+const parameters = {
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+};
+
+// Original OnConfig excerpt, not the complete actor definition.
+const template = `OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},`;
+
+const models = Generate(parameters, template);
+const redSource = models.NGPlayerMarbleRedActor;
+console.log(Object.keys(models).length); // 8
+console.log(redSource);
+
+// The combined header/template format also works entirely in memory.
+const combinedSource = JSON.stringify(parameters) + '\n//#TEMPLATE:\n' + template;
+const sameModels = Expand(combinedSource);
+console.assert(sameModels.NGPlayerMarbleRedActor === redSource);
+```
+
+Red에서는 `ngPlayerMarble<colorName/>Mass`가 ngPlayerMarbleRedMass로 바뀌며 마찰, 충돌 감쇠 및 전하 참조도 바뀝니다. 나머지 일곱 색도 각각 치환됩니다. 메서드를 실행하거나 함수 객체로 변환하지 않습니다. Expand도 헤더와 템플릿을 합친 문자열을 파일 없이 처리합니다.
 
 ### 원본 예제: 모델 헤더와 동적 정의
 
@@ -217,3 +308,23 @@ npm run tasks
 독일어 설명서 원본은 `dev/docs/handbook/de-DE.src.docx`에, README 원본은 `dev/docs/readme/`에 있습니다. `npm run docs`는 저장소용 8개 언어 README와 npm용 독일어 및 영어 README를 생성합니다.
 
 [Package usage: English / Deutsch](https://github.com/mamekudz/microVary/blob/main/implementations/javascript/README.md) · [Template profile](https://github.com/mamekudz/microVary/blob/main/spec/template-v1.md)
+
+### 일반 클래스 생성
+
+GenerateClassSources는 완전한 원본 소스에서 생성자, 필드, 메서드, 형식이 지정된 콜백 기본 구현, 모델 테이블, 설정 및 생명주기 호출을 갖춘 JavaScript 클래스를 생성합니다. 전체 구슬 계열과 원본 라이브러리 10개로 None을 포함한 모델 77개와 메서드 1,342개가 생성됩니다.
+
+```javascript
+import { GenerateClassSources } from 'gulp-mu-vary/class-generator';
+
+// All arguments come from the complete original models and their engine adapter.
+function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
+  return GenerateClassSources(sourcesById, {
+    libraries, modelIds, engine, series,
+    variants: ['WJS', 'W2D'], duplicateKeys: 'last'
+  });
+}
+```
+
+artifact.source의 기본 내보내기인 CreateModelClass(environment)는 생성자를 반환하며 new로 인스턴스를 만듭니다. artifact.requirements는 엔진 심볼을, artifact.staticBindings는 environment.classStatics에 필요한 클래스 멤버를 나타냅니다. 엔진 필드와 메서드는 engine.properties, engine.finalProperties 및 engine.methods로 제공합니다. 라이브러리나 바인딩이 없으면 오류가 발생합니다. 생성 중에는 모델 코드를 실행하지 않으며 신뢰할 수 있는 생성 코드만 로드해야 합니다. 형식 메타데이터와 원본 소스는 microJS2CS를 위해 유지하지만 C# 변환의 완성을 주장하지 않습니다.
+
+[Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)

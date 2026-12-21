@@ -1,3 +1,9 @@
+# Conformance profiles
+
+Implemented JavaScript profiles use template-v1.json, template-v2.json inheritance-v1.json and class-v1.json. npm test runs the shared vectors and runtime boundaries. tests/conformance/browser.mjs runs those same vectors in an actual browser, plus the inert model-source parser. examples/inheritance/verify-originals.mjs compares the complete original dependency closure against the original Oxyd collection loops. Small synthetic vectors isolate edge cases; the full reference regression uses real external originals.
+
+## Historical generic merge adapter draft
+
 # Conformance contract draft
 
 vectors.json is the central, reviewed expected-data source. These initial merge vectors are proposals, not a certified language suite. The schema validates the envelope. Add negative error vectors and syntax fixtures after grammar ratification; do not generate expected results from the implementation being tested.

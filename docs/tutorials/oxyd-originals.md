@@ -1,5 +1,45 @@
 # Oxyd: Modellkopf, dynamische Definition und Methoden
 
+### Murmeln direkt im Speicher
+
+Der originale Kopf mit allen acht Murmeln wird hier als JavaScript-Datenobjekt übergeben. Die dynamische Definition ist die unveränderte originale OnConfig-Methode als String. Dies ist ein gekennzeichneter Ausschnitt, kein vollständiges Actor-Modell. Generate erzeugt acht Quelltext-Strings im Speicher; weder Gulp noch Dateizugriffe sind erforderlich.
+
+```javascript
+import { Generate, Expand } from 'gulp-mu-vary/core';
+
+const parameters = {
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+};
+
+// Original OnConfig excerpt, not the complete actor definition.
+const template = `OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},`;
+
+const models = Generate(parameters, template);
+const redSource = models.NGPlayerMarbleRedActor;
+console.log(Object.keys(models).length); // 8
+console.log(redSource);
+
+// The combined header/template format also works entirely in memory.
+const combinedSource = JSON.stringify(parameters) + '\n//#TEMPLATE:\n' + template;
+const sameModels = Expand(combinedSource);
+console.assert(sameModels.NGPlayerMarbleRedActor === redSource);
+```
+
+Für Red enthält redSource `this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();`; ebenso werden die Namen für Reibung, Kollisionsdämpfung und elektrostatische Ladung mit Red gebildet. Für Black, White, Green, Blue, Yellow, Magenta und Cyan entstehen die entsprechenden Varianten. Die Methoden werden dabei weder ausgeführt noch in Funktionsobjekte umgewandelt. Der Anwendungscode kann die Strings unmittelbar an weitere Verarbeitungsschritte übergeben. Expand akzeptiert alternativ den kombinierten Kopf-/Template-String, ebenfalls ohne Dateien.
+
 ### Originalbeispiele: Modellkopf und dynamische Definition
 
 Der Kopf definiert benannte Modelle mit ihren Parametern. Nach `//#TEMPLATE:` folgt die gemeinsame dynamische Definition. Der Importer ergänzt pro Modell `idName` und `IDNAME` und wertet diese Definition mit i18x aus. Es entstehen vollständige Modellquellen einschließlich Methoden, keine bloßen JSON-Daten. Die folgenden Originalausschnitte sind ausdrücklich Ausschnitte; der ausführbare Referenzlauf verarbeitet beide vollständigen Originaldateien.
@@ -254,3 +294,7 @@ Der Prüfbericht wird unter build/examples/generation/verification.json erzeugt.
 ## Implementierungsstand
 
 Die öffentliche API Expand/Parse/Generate/Render ist implementiert, mit Gulp-Adapter, CLI und TypeScript-Deklarationen. Das [Template-Profil](../../spec/template-v1.md) beschreibt den unterstützten Umfang und bewusste Unterschiede zum permissiven historischen Importer. Der ursprüngliche Quellfilter-Kommentar @<BUILD_ bleibt inklusive öffnendem Zeichen erhalten; der alte i18x-Durchlauf entfernte dieses Zeichen. Doppelte Kopfschlüssel und fehlerhafte Tags werden gemeldet.
+
+## Mehrfachvererbung und virtuelle Modelle
+
+Die vollständige Murmelfamilie einschließlich ihrer echten inherits/usings-Abhängigkeiten wird jetzt durch [das Vererbungsbeispiel](../../examples/inheritance/README.md) verarbeitet. ComposeModelSources arbeitet mit vollständigen Modellquellen im Speicher, ComposeModels mit bereits geparsten Daten. Die Referenz umfasst 76 Modelle, davon 17 virtuelle; Methoden bleiben unverändert erhalten. Property-/Konfigurationssammlung und Reihenfolge werden gegen die Originalschleifen geprüft. Die Regeln und Backend-Grenzen stehen in [der Spezifikation](../../spec/inheritance-v1.md).

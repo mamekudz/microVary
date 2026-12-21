@@ -1,5 +1,7 @@
 # Original Oxyd models with gulp-mu-vary
 
+For direct in-memory use, see [in-memory.mjs](in-memory.mjs): the original eight marble parameter records and the unchanged original OnConfig excerpt are passed to Generate. Expand produces the same results from a combined header/template string. No file operations or external Oxyd source tree are needed for this example. With gulp-mu-vary installed, run `node examples/generation/in-memory.mjs`. It prints the count (8) and the red method source; it does not execute game methods.
+
 The model header defines named parameter records. The shared dynamic definition follows //#TEMPLATE:. generate.mjs uses the implemented Expand API to process both complete original templates without executing model code. It writes eight marble and nine metal-plate sources, including methods, under build/examples/generation.
 
 ```powershell

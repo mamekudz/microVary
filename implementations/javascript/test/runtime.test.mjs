@@ -68,7 +68,7 @@ test('duplicate header keys, executable headers, traversal and malformed tags fa
   assert.throws(()=>Expand('{"../outside":{}}\n//#TEMPLATE:\nx'),ErrorCode('INVALID_MODEL_ID'));
   assert.throws(()=>Expand('{A:{__proto__:{x:1}}}\n//#TEMPLATE:\nx'),ErrorCode('UNSAFE_KEY'));
   assert.throws(()=>Render('<x if="a">oops</y>',{x:'a'}),ErrorCode('TAG_NESTING'));
-  assert.throws(()=>Render('<x format="unknown"/>',{x:1}),ErrorCode('UNSUPPORTED_ATTRIBUTE'));
+  assert.throws(()=>Render('<x format="unknown"/>',{x:1}),ErrorCode('INVALID_FORMAT'));
 });
 test('parameter data is immutable and never invokes an accessor', () => {
   const models=Object.freeze({Red:Object.freeze({color:'Red'})});

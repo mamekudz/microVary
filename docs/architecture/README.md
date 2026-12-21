@@ -1,3 +1,9 @@
+# Architecture
+
+Current implemented extension: [structured data and runtime architecture](data-runtime.md). [Profile 2](../../spec/template-v2.md) is normative for 0.2.0. [Oxyd inheritance/composition](../../spec/inheritance-v1.md) is implemented. [Generic parameter merging/prepared runtime](../../spec/runtime-v3-draft.md) remains a separate draft.
+
+## Historical foundation proposal
+
 # Architecture proposal
 
 Accepted foundation decisions: a monorepo; JSON exchange; language-neutral specification and vectors; independent package directories; core without engine or host dependencies. Reason: shared semantics must survive browser, server, native and game engine boundaries. npm name gulp-mu-vary does not make Gulp a runtime dependency.
@@ -13,3 +19,5 @@ Shared vectors live only in spec/conformance; tests/conformance contains runners
 ## Template generation requirement from Oxyd
 
 Data merging alone does not capture the reference use case. Oxyd templates generate object keys, stable IDs, configuration names, resource references, localized display strings and conditional method source. µVary must evaluate a portable template/context contract as a first-class requirement, not just a late output-format adapter. A trusted host-language producer may compute context before portable processing; it must stay separate from untrusted JSON. examples/generation now uses the implemented JavaScript Expand API. The supported runtime contract is documented in spec/template-v1.md. Grammar, typed interpolation, key collision handling, conditional structures, escaping and cross-language equivalence need specification and vectors before a generic engine.
+
+Implemented: [general JavaScript class generation](../../spec/class-v1.md). Constructors, static/prototype members, callbacks, registries, configuration and lifecycle generation are part of µVary; concrete engine services are explicit inputs.

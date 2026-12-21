@@ -1,0 +1,575 @@
+{
+  "profile": "template-2",
+  "vectors": [
+    {
+      "id": "nested-color",
+      "operation": "render",
+      "source": "<palette.familien.F1S/>",
+      "context": {
+        "palette": {
+          "familien": {
+            "F1S": 7187967
+          }
+        }
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "7187967"
+    },
+    {
+      "id": "array-element",
+      "operation": "render",
+      "source": "<items[1].name/>",
+      "context": {
+        "items": [
+          {
+            "name": "Wood"
+          },
+          {
+            "name": "Metal"
+          }
+        ]
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "Metal"
+    },
+    {
+      "id": "whole-tree",
+      "operation": "render",
+      "source": "<value json/>",
+      "context": {
+        "value": {
+          "a": [
+            null,
+            false,
+            4,
+            "quote\"\n<name/>"
+          ]
+        }
+      },
+      "options": {
+        "format": "data"
+      },
+      "expected": {
+        "a": [
+          null,
+          false,
+          4,
+          "quote\"\n<name/>"
+        ]
+      }
+    },
+    {
+      "id": "json-compact",
+      "operation": "render",
+      "source": " { \"v\" : <v json/> } ",
+      "context": {
+        "v": [
+          1,
+          true,
+          null
+        ]
+      },
+      "options": {
+        "format": "json"
+      },
+      "expected": "{\"v\":[1,true,null]}"
+    },
+    {
+      "id": "null-legacy",
+      "operation": "render",
+      "source": "<v/>",
+      "context": {
+        "v": null
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": ""
+    },
+    {
+      "id": "null-data",
+      "operation": "render",
+      "source": "<v json/>",
+      "context": {
+        "v": null
+      },
+      "options": {
+        "format": "data"
+      },
+      "expected": null
+    },
+    {
+      "id": "bool-data",
+      "operation": "render",
+      "source": "<v json/>",
+      "context": {
+        "v": false
+      },
+      "options": {
+        "format": "data"
+      },
+      "expected": false
+    },
+    {
+      "id": "scalar-number",
+      "operation": "render",
+      "source": "<v json/>",
+      "context": {
+        "v": 2.5
+      },
+      "options": {
+        "format": "data"
+      },
+      "expected": 2.5
+    },
+    {
+      "id": "escaped-text",
+      "operation": "render",
+      "source": "<v json/>",
+      "context": {
+        "v": "a\"\\\n</x/>"
+      },
+      "options": {
+        "format": "data"
+      },
+      "expected": "a\"\\\n</x/>"
+    },
+    {
+      "id": "type-block",
+      "operation": "render",
+      "source": "<v iftype=\"object\"><v.a/></v>",
+      "context": {
+        "v": {
+          "a": 7
+        }
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "7"
+    },
+    {
+      "id": "inactive-type",
+      "operation": "render",
+      "source": "<v iftype=\"object\"><v.missing/></v>",
+      "context": {
+        "v": null
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": ""
+    },
+    {
+      "id": "nested-condition",
+      "operation": "render",
+      "source": "<v.n if=\"2+\">Y</v.n>",
+      "context": {
+        "v": {
+          "n": 3
+        }
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "Y"
+    },
+    {
+      "id": "null-default",
+      "operation": "render",
+      "source": "<v.n default=\"fallback\"/>",
+      "context": {
+        "v": null
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "fallback"
+    },
+    {
+      "id": "hex-lower",
+      "operation": "render",
+      "source": "<n format=\"hex\" prefix=\"0x\"/>",
+      "context": {
+        "n": 15395042
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "0xeae8e2"
+    },
+    {
+      "id": "hex-upper",
+      "operation": "render",
+      "source": "<n format=\"HEX\" prefix=\"0x\"/>",
+      "context": {
+        "n": 15395042
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "0xEAE8E2"
+    },
+    {
+      "id": "css-color",
+      "operation": "render",
+      "source": "<n format=\"hex\" width=\"6\" prefix=\"#\" json/>",
+      "context": {
+        "n": 200
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "\"#0000c8\""
+    },
+    {
+      "id": "binary",
+      "operation": "render",
+      "source": "<n format=\"bin\" width=\"8\" prefix=\"0b\"/>",
+      "context": {
+        "n": 5
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "0b00000101"
+    },
+    {
+      "id": "octal-negative",
+      "operation": "render",
+      "source": "<n format=\"oct\" prefix=\"0o\"/>",
+      "context": {
+        "n": -9
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "-0o11"
+    },
+    {
+      "id": "fixed-round",
+      "operation": "render",
+      "source": "<n format=\"fixed\" precision=\"2\"/>",
+      "context": {
+        "n": 1.125
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "1.13"
+    },
+    {
+      "id": "fixed-negative",
+      "operation": "render",
+      "source": "<n format=\"fixed\" precision=\"2\"/>",
+      "context": {
+        "n": -1.125
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "-1.13"
+    },
+    {
+      "id": "scientific",
+      "operation": "render",
+      "source": "<n format=\"scientific\" precision=\"2\"/>",
+      "context": {
+        "n": 1250
+      },
+      "options": {
+        "format": "text"
+      },
+      "expected": "1.25e+3"
+    },
+    {
+      "id": "all-model-data",
+      "operation": "expand",
+      "source": "{A:{v:1},B:{v:2}}\n//#TEMPLATE:\n{\"v\":<v json/>}",
+      "context": {},
+      "options": {
+        "format": "data"
+      },
+      "expected": {
+        "A": {
+          "v": 1
+        },
+        "B": {
+          "v": 2
+        }
+      }
+    },
+    {
+      "id": "all-model-json",
+      "operation": "expand",
+      "source": "{A:{v:1},B:{v:2}}\n//#TEMPLATE:\n{\"v\":<v json/>}",
+      "context": {},
+      "options": {
+        "format": "json"
+      },
+      "expected": {
+        "A": "{\"v\":1}",
+        "B": "{\"v\":2}"
+      }
+    },
+    {
+      "id": "object-not-scalar",
+      "operation": "render",
+      "source": "<v/>",
+      "context": {
+        "v": {}
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "INVALID_VALUE"
+    },
+    {
+      "id": "array-not-scalar",
+      "operation": "render",
+      "source": "<v/>",
+      "context": {
+        "v": []
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "INVALID_VALUE"
+    },
+    {
+      "id": "missing-index",
+      "operation": "render",
+      "source": "<v[2]/>",
+      "context": {
+        "v": [
+          1
+        ]
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "MISSING_PARAMETER"
+    },
+    {
+      "id": "prototype-path",
+      "operation": "render",
+      "source": "<v.constructor/>",
+      "context": {
+        "v": {}
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "UNSAFE_KEY"
+    },
+    {
+      "id": "bad-index",
+      "operation": "render",
+      "source": "<v[-1]/>",
+      "context": {
+        "v": []
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "TAG_SYNTAX"
+    },
+    {
+      "id": "not-json-source",
+      "operation": "render",
+      "source": "{v:1}",
+      "context": {},
+      "options": {
+        "format": "data"
+      },
+      "error": "INVALID_JSON"
+    },
+    {
+      "id": "json-hex",
+      "operation": "render",
+      "source": "{\"v\":0xff}",
+      "context": {},
+      "options": {
+        "format": "json"
+      },
+      "error": "INVALID_JSON"
+    },
+    {
+      "id": "json-method",
+      "operation": "render",
+      "source": "{\"f\":function(){}}",
+      "context": {},
+      "options": {
+        "format": "data"
+      },
+      "error": "INVALID_JSON"
+    },
+    {
+      "id": "json-dupe",
+      "operation": "render",
+      "source": "{\"x\":1,\"x\":2}",
+      "context": {},
+      "options": {
+        "format": "data"
+      },
+      "error": "DUPLICATE_KEY"
+    },
+    {
+      "id": "json-dupe-escaped",
+      "operation": "render",
+      "source": "{\"x\":1,\"\\u0078\":2}",
+      "context": {},
+      "options": {
+        "format": "data"
+      },
+      "error": "DUPLICATE_KEY"
+    },
+    {
+      "id": "json-prototype",
+      "operation": "render",
+      "source": "{\"__proto__\":{}}",
+      "context": {},
+      "options": {
+        "format": "data"
+      },
+      "error": "UNSAFE_KEY"
+    },
+    {
+      "id": "json-trailing-comma",
+      "operation": "render",
+      "source": "[1,]",
+      "context": {},
+      "options": {
+        "format": "data"
+      },
+      "error": "INVALID_JSON"
+    },
+    {
+      "id": "fractional-hex",
+      "operation": "render",
+      "source": "<v format=\"hex\"/>",
+      "context": {
+        "v": 1.5
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "INVALID_NUMBER"
+    },
+    {
+      "id": "non-numeric-format",
+      "operation": "render",
+      "source": "<v format=\"hex\"/>",
+      "context": {
+        "v": "10"
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "INVALID_NUMBER"
+    },
+    {
+      "id": "unknown-format",
+      "operation": "render",
+      "source": "<v format=\"bad\"/>",
+      "context": {
+        "v": 1
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "INVALID_FORMAT"
+    },
+    {
+      "id": "format-modifier-alone",
+      "operation": "render",
+      "source": "<v width=\"2\"/>",
+      "context": {
+        "v": 1
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "INVALID_FORMAT"
+    },
+    {
+      "id": "json-must-last",
+      "operation": "render",
+      "source": "<v json ucase/>",
+      "context": {
+        "v": "a"
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "TAG_SYNTAX"
+    },
+    {
+      "id": "unknown-type",
+      "operation": "render",
+      "source": "<v iftype=\"date\">x</v>",
+      "context": {
+        "v": null
+      },
+      "options": {
+        "format": "text"
+      },
+      "error": "TAG_SYNTAX"
+    },
+    {
+      "id": "json-depth",
+      "operation": "render",
+      "source": "[[[1]]]",
+      "context": {},
+      "options": {
+        "format": "data",
+        "maxDepth": 2
+      },
+      "error": "DEPTH_LIMIT"
+    },
+    {
+      "id": "json-growth",
+      "operation": "render",
+      "source": "<v json/>",
+      "context": {
+        "v": "\"\"\"\"\"\"\"\""
+      },
+      "options": {
+        "format": "text",
+        "maxOutput": 10
+      },
+      "error": "OUTPUT_LIMIT"
+    },
+    {
+      "id": "width-flag",
+      "operation": "render",
+      "source": "<n format=\"hex\" width/>",
+      "context": {
+        "n": 2
+      },
+      "error": "INVALID_FORMAT"
+    },
+    {
+      "id": "width-decimal",
+      "operation": "render",
+      "source": "<n format=\"hex\" width=\"1.5\"/>",
+      "context": {
+        "n": 2
+      },
+      "error": "INVALID_FORMAT"
+    },
+    {
+      "id": "precision-range",
+      "operation": "render",
+      "source": "<n format=\"fixed\" precision=\"16\"/>",
+      "context": {
+        "n": 2
+      },
+      "error": "INVALID_FORMAT"
+    }
+  ]
+}

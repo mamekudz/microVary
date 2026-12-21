@@ -1,0 +1,17 @@
+{
+  "status": "design-only-not-supported-by-0.2.0",
+  "inheritance": {
+    "PhosphorGruen": {"inherits": ["Individuell"]},
+    "Eisblau": {"inherits": ["Individuell"]},
+    "Tuerkis": {"inherits": ["Individuell"]},
+    "Bernstein": {"inherits": ["Individuell"]},
+    "Magenta": {"inherits": ["Individuell"]}
+  },
+  "overrides": {
+    "PhosphorGruen": {"hue": null},
+    "Eisblau": {"hue": 250},
+    "Tuerkis": {"hue": 195},
+    "Bernstein": {"hue": 75},
+    "Magenta": {"hue": 330}
+  }
+}

@@ -28,3 +28,9 @@ Run `examples/generation/verify-originals.mjs` with OXYD_ROOT, I18X_MODULE and J
 After converter work, require generated C# with unchanged method behavior, class/member/type resolution, target-block tests and an actual C# compilation against suitable Oxyd runtime contracts. A generated string or a generic stub that omits the original statements is not acceptance. Record which runtime contracts are real and which are test doubles; do not claim a game execution from a compile-only test.
 
 The original source excerpts and references are in [the tutorial](../tutorials/oxyd-originals.md). This backlog does not authorize changes or publication in the microJS2CS repository.
+
+## Composition metadata available in µVary 0.2.0
+
+ComposeModels now exposes original dependency order, virtual/concrete classification, property/configuration owners, qualified methods, lifecycle entries and original OnIntoLife/OnIntoMorph wrapper source. Callback records identify the first signature and None_On fallback name. GenerateClass now emits complete JavaScript class source and typed callback fallback bodies, plus field/method/delegate metadata. A future microJS2CS backend should consume these artifacts, preserve type markers, lower delegate declarations and resolve engine/library symbols without inventing a deep-merge or automatic super-call mechanism. Original WJS/UCS branches still need the earlier documented lowering work. No converter implementation was changed by this addition.
+
+The JavaScript class generator now supplies constructors, static/prototype members, numeric registry tables, SetUpConfig, lifecycle aggregators and dispatch tables. Original sources remain in artifact.plan; selected typed JavaScript is in annotatedSource. The converter must handle its own C# lowering, including UCS-only source, rather than asking µVary consumers to reconstruct these general class stages.

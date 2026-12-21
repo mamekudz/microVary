@@ -9,11 +9,12 @@ export class VaryError extends Error {
 export function Fail(_code, _message, _details) { throw new VaryError(_code, _message, _details); }
 export const DEFAULT_LIMITS = Object.freeze({ maxInput: 8_000_000, maxOutput: 8_000_000, maxTotalOutput: 64_000_000, maxModels: 10_000, maxDepth: 64 });
 export function Options(_options = {}) {
-  const options = { ...DEFAULT_LIMITS, missing: 'error', ..._options };
+  const options = { ...DEFAULT_LIMITS, missing: 'error', format: 'text', ..._options };
   for (const key of Object.keys(DEFAULT_LIMITS)) {
     if (!Number.isSafeInteger(options[key]) || options[key] < 1 || options[key] > DEFAULT_LIMITS[key]) Fail('INVALID_LIMIT', `Invalid limit: ${key}.`);
   }
   if (!['error', 'empty'].includes(options.missing)) Fail('INVALID_OPTION', 'missing must be error or empty.');
+  if (!['text', 'json', 'data'].includes(options.format)) Fail('INVALID_OPTION', 'format must be text, json or data.');
   return options;
 }
 export function CheckText(_text, _limit) {

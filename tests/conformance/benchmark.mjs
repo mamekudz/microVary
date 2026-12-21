@@ -1,0 +1,12 @@
+import { performance } from 'node:perf_hooks';
+import { Render, Generate } from '../../implementations/javascript/src/core.mjs';
+const template='{"palette":<palette json/>,"hue":<hue json/>}';
+const context={palette:{families:{A:7187967,B:5480703},materials:['wood','metal'],enabled:true},hue:250};
+for(let i=0;i<200;i++) Render(template,context,{format:'data'});
+global.gc?.();const before=process.memoryUsage().heapUsed;const start=performance.now();
+const iterations=5000;
+for(let i=0;i<iterations;i++) Render(template,{...context,hue:i%360},{format:'data'});
+const elapsed=performance.now()-start;global.gc?.();const after=process.memoryUsage().heapUsed;
+const models=Object.fromEntries(Array.from({length:1000},(_,i)=>['Model'+i,{...context,hue:i%360}]));
+const batchStart=performance.now();const output=Generate(models,template,{format:'data'});const batchMs=performance.now()-batchStart;
+console.log(JSON.stringify({runtime:process.version,platform:process.platform,iterations,renderMs:Math.round(elapsed),models:Object.keys(output).length,batchMs:Math.round(batchMs),heapBefore:before,heapAfter:after,retainedDelta:after-before,gcAvailable:!!global.gc},null,2));

@@ -73,7 +73,9 @@ test('documentation generation is reproducible and includes the required languag
   const first = await readFile(readme, 'utf8');
   const npmFirst = await readFile(npmReadme, 'utf8');
   for (const locale of ['de-DE', 'en-US', 'fr-FR', 'es-ES', 'ru-RU', 'ja-JP', 'ko-KR', 'zh-CN']) assert.ok(first.includes(`id="${locale}"`));
-  assert.equal((npmFirst.match(/<a id=/g) || []).length, 2);
+  assert.ok(npmFirst.includes('## Deutsch') && npmFirst.includes('## English'));
+  assert.ok(npmFirst.indexOf('## Deutsch') < npmFirst.indexOf('## English'));
+  assert.ok(npmFirst.includes('[Deutsch](#deutsch)') && npmFirst.includes('[English](#english)'));
   await BuildDocs();
   assert.equal(await readFile(readme, 'utf8'), first);
   assert.equal(await readFile(npmReadme, 'utf8'), npmFirst);

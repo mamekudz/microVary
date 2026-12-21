@@ -1,0 +1,187 @@
+{
+  "profile": "class-v1",
+  "vectors": [
+    {
+      "id": "numeric-id-map",
+      "models": {
+        "Red": {
+          "modelInfo": {
+            "id": 478
+          }
+        }
+      },
+      "path": [
+        "metadata",
+        "modelIds"
+      ],
+      "expected": {
+        "0": 0,
+        "478": 1
+      }
+    },
+    {
+      "id": "virtual-in-registry",
+      "models": {
+        "Base": {
+          "modelInfo": {
+            "id": 10,
+            "isVirtual": true
+          }
+        },
+        "Child": {
+          "modelInfo": {
+            "id": 20,
+            "inherits": [
+              "Base"
+            ]
+          }
+        }
+      },
+      "path": [
+        "metadata",
+        "virtualModels"
+      ],
+      "expected": [
+        "None",
+        "Base"
+      ]
+    },
+    {
+      "id": "typed-callback",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "id": 1,
+            "methodes": {
+              "OnProbe": {
+                "kind": "function",
+                "source": "function(/*#int*/x=2)/*#bool*/{return true;}"
+              }
+            }
+          }
+        }
+      },
+      "path": [
+        "metadata",
+        "callbacks",
+        "OnProbe",
+        "type"
+      ],
+      "expected": "METH_BOOL_INT_2"
+    },
+    {
+      "id": "library-required",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "id": 1,
+            "libs": [
+              "L"
+            ]
+          }
+        }
+      },
+      "path": [],
+      "error": "UNKNOWN_LIBRARY"
+    },
+    {
+      "id": "missing-model-id",
+      "models": {
+        "A": {
+          "modelInfo": {}
+        }
+      },
+      "path": [],
+      "error": "MODEL_ID"
+    },
+    {
+      "id": "duplicate-model-id",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "id": 1
+          }
+        },
+        "B": {
+          "modelInfo": {
+            "id": 1
+          }
+        }
+      },
+      "path": [],
+      "error": "MODEL_ID"
+    },
+    {
+      "id": "reserved-function-member",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "id": 1,
+            "staticProperties": {
+              "name": {
+                "type": "string",
+                "default": "x"
+              }
+            }
+          }
+        }
+      },
+      "path": [],
+      "error": "MEMBER_COLLISION"
+    },
+    {
+      "id": "unsafe-default",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "id": 1,
+            "properties": {
+              "x": {
+                "default": "a; evil()"
+              }
+            }
+          }
+        }
+      },
+      "path": [],
+      "error": "DEFAULT_SYNTAX"
+    },
+    {
+      "id": "live-engine-requirements",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "id": 1,
+            "methodes": {
+              "Run": {
+                "kind": "function",
+                "source": "function(x){return engineValue+x;}"
+              }
+            }
+          }
+        }
+      },
+      "path": [
+        "requirements"
+      ],
+      "expected": [
+        "engineValue"
+      ]
+    },
+    {
+      "id": "class-output-limit",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "id": 1
+          }
+        }
+      },
+      "options": {
+        "maxTotalOutput": 20
+      },
+      "path": [],
+      "error": "OUTPUT_LIMIT"
+    }
+  ]
+}

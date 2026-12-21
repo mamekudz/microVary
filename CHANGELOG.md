@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 — 2026-12-21
+
+Added nested data paths, explicit JSON interpolation, type conditions, safe JSON/native-data output, numeric formatting and JSON adapters. The same core supports build and runtime. Added portable vectors, browser and package checks, and a Bolo Cube data example; existing valid source templates retain their behavior. Added original Oxyd model composition: multiple inheritance, virtual bases, stable repeated-scan ordering, distinct property/configuration precedence, qualified methods and original dispatch wrappers. Added inert JavaScript model-source parsing with Acorn, original dependency-closure comparison and shared/browser vectors. Added complete general JavaScript class emission: constructors, static/prototype members, typed callback fallbacks, model IDs, configuration setup, lifecycle and dispatch tables, library import and live explicit engine bindings. Added original-generator differential tests and actual browser class execution. Generic parameter merging and prepared runtime handles remain future work.
+
 ## Unreleased — 0.1.0 foundation
 
 Reference analysis, draft architecture/specification, package scaffolds and development infrastructure. No runtime library or public release.
@@ -21,3 +25,5 @@ Replaced invented model examples with original named headers, complete method ex
 Enabled publication of the initial gulp-mu-vary documentation package through the existing NpmPublish task. Removed the private/prepublish/runtime-export blockers for that package while retaining automatic preparation, tests, version/license checks and the private workspace root.
 
 Implemented the standalone JavaScript template library, Gulp Vinyl transform, muvary CLI and TypeScript declarations. Added original-model runtime tests and template-profile vectors. Separated npm usage documentation from repository reference/development documentation. Fixed npm pack JSON parsing by building before script-free packing; publish uses the verified archive.
+
+Documentation: added direct in-memory original marble examples using Generate/Expand in all eight repository languages, both npm languages and the German handbook. npm README now opens in German and uses heading-based language links.

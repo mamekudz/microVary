@@ -1,8 +1,99 @@
 A universal framework for declarative variant management, structured data transformation and platform-independent code generation.
 
-The JavaScript library is implemented: named model headers, dynamic definitions including methods, a Gulp adapter, CLI and TypeScript declarations. The engine-independent core generates source text; C#, PHP and C++ ports and a general inheritance/merge resolver remain future work.
+The JavaScript library is implemented: named model headers, dynamic definitions including methods, a Gulp adapter, CLI and TypeScript declarations. The engine-independent core generates source text; C#, PHP and C++ ports and general recursive parameter merging remain future work.
 
 The npm package is `gulp-mu-vary`, and the CLI is `muvary`. Licensed under MIT. The core is intended to work in browsers without Gulp or Node.js.
+
+### New in 0.2.0: structured data
+
+Nested parameters retain objects, arrays, numbers, booleans and null. Paths such as `<farben.familien.F1S/>` or `<materials[0]/>` read own data properties. `<value json/>` serializes a complete value, including quotes and escapes for strings. `iftype="object"` can guard structured blocks.
+
+```javascript
+import { Generate, Render } from 'gulp-mu-vary/core';
+
+// Selected original Bolo Cube values, not the complete palette.
+const parameters = {
+  Neu: { farben: {
+    stein: 0xeae8e2,
+    familien: { F1S: 0x6dadff, F2S: 0x53a0ff }
+  } }
+};
+const template = '{"id":<idName json/>,"farben":<farben json/>}';
+const data = Generate(parameters, template, { format: 'data' });
+console.log(data.Neu.farben.familien.F1S); // 7187967
+const json = Generate(parameters, template, { format: 'json' });
+const hex = Render('<farben.stein format="hex" prefix="0x"/>', parameters.Neu);
+console.log(hex); // 0xeae8e2
+```
+
+text remains the default; json returns JSON text per model and data returns native data per model. Use `Render(template, context, {format:"data"})` for one runtime context. JSON/data output requires strict JSON, with no methods or hex numeric literals and no eval. Numeric formats: decimal, hex, HEX, bin, oct, fixed, scientific; modifiers: precision, width, prefix.
+
+[Eight Bolo color modes](https://github.com/mamekudz/microVary/tree/main/examples/bolo-cube) · [Migration and limits](https://github.com/mamekudz/microVary/blob/main/docs/migration-0.2.md). Iteration, general parameter deep merging and reusable Compile handles remain open. Oxyd model inheritance is now available explicitly through the composition API below.
+
+
+### Oxyd inheritance in 0.2.0
+
+Multiple inheritance and virtual base models are implemented through ComposeModels and ResolveModelGraph. ComposeModelSources processes complete, already expanded original sources directly in memory. The red marble inherits NGPlayerMarbleModel and OXPlayerColorRedControlModel; both branches reach OXBaseModel. Virtual models still contribute properties, resources and methods.
+
+```javascript
+import { ComposeModelSources } from 'gulp-mu-vary/model-source';
+
+// sourcesById: complete expanded original sources, including all bases/usings.
+function ComposeOriginalMarbles(sourcesById) {
+  const plan = ComposeModelSources(sourcesById, {
+    variants: ['WJS', 'W2D'],
+    duplicateKeys: 'last' // Explicit compatibility with duplicate original fields.
+  });
+  console.log(plan.models.NGPlayerMarbleRedActor.modelInfo.inherits);
+  // ['NGPlayerMarbleModel', 'OXPlayerColorRedControlModel']
+  console.log(plan.methods.NGPlayerMarbleRedActor_OnConfig.body.source);
+  return plan;
+}
+```
+
+Original ordering uses repeated scans. Properties use the last complete declaration; configurations use the first declaration in input order. Methods retain model-qualified names; base methods are not implicitly called. The result contains tables and dispatch source for the host. Resource loading, concrete engine services, i18x and microJS2CS remain separate stages.
+
+The core has no runtime dependencies; the separate model-source parser uses Acorn. [Complete original example and comparison](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
+
+### Marbles directly in memory
+
+Pass the original header containing all eight marbles as a JavaScript data object. The dynamic definition is the unchanged original OnConfig method as a string. This is an explicitly identified excerpt, not a complete actor model. Generate returns eight source strings in memory; neither Gulp nor file access is required.
+
+```javascript
+import { Generate, Expand } from 'gulp-mu-vary/core';
+
+const parameters = {
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+};
+
+// Original OnConfig excerpt, not the complete actor definition.
+const template = `OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},`;
+
+const models = Generate(parameters, template);
+const redSource = models.NGPlayerMarbleRedActor;
+console.log(Object.keys(models).length); // 8
+console.log(redSource);
+
+// The combined header/template format also works entirely in memory.
+const combinedSource = JSON.stringify(parameters) + '\n//#TEMPLATE:\n' + template;
+const sameModels = Expand(combinedSource);
+console.assert(sameModels.NGPlayerMarbleRedActor === redSource);
+```
+
+For Red, redSource contains `this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();`; friction, collision damping and electrostatic load names also use Red. Black, White, Green, Blue, Yellow, Magenta and Cyan produce their corresponding variants. Methods are neither executed nor converted into function objects. Application code can pass these strings directly to subsequent processing stages. Expand also accepts the combined header/template string without files.
 
 ### Original examples: model header and dynamic definition
 
@@ -217,3 +308,23 @@ Project information and release history are available in the µGulp dashboard. N
 The German handbook source is `dev/docs/handbook/de-DE.src.docx`. Repository README sources are in `dev/docs/readme/`; separate npm README sources are in `dev/docs/npm/`. `npm run docs` generates the repository README in eight languages and the npm README in German and English.
 
 [Package usage: English / Deutsch](https://github.com/mamekudz/microVary/blob/main/implementations/javascript/README.md) · [Template profile](https://github.com/mamekudz/microVary/blob/main/spec/template-v1.md)
+
+### General class generation
+
+GenerateClassSources turns complete original sources into an importable JavaScript class: constructor, fields, methods, typed callback fallbacks, model tables, configuration and lifecycle calls. The complete marble family with ten original libraries produces 77 models including None and 1,342 methods.
+
+```javascript
+import { GenerateClassSources } from 'gulp-mu-vary/class-generator';
+
+// All arguments come from the complete original models and their engine adapter.
+function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
+  return GenerateClassSources(sourcesById, {
+    libraries, modelIds, engine, series,
+    variants: ['WJS', 'W2D'], duplicateKeys: 'last'
+  });
+}
+```
+
+The default export of artifact.source is CreateModelClass(environment). It returns the constructor; new creates an instance. artifact.requirements lists actual engine symbols; artifact.staticBindings lists required class members supplied through environment.classStatics. Engine fields and methods enter through engine.properties, engine.finalProperties and engine.methods. Missing libraries or bindings fail explicitly. Generation executes no model code; load only trusted generated code. Type metadata and original sources remain available to microJS2CS; C# conversion is not claimed.
+
+[Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)

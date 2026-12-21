@@ -1,7 +1,10 @@
+export { ResolveModelGraph, ComposeModels } from './inheritance.mjs';
+import { Lookup, ValueType, FormatNumber, Serialize, Output } from './structured.mjs';
+export { FormatNumber } from './structured.mjs';
 import { Reader, Evaluate, Fail, Options, CheckText, CopyData, SafeKey } from './data.mjs';
 export { VaryError } from './data.mjs';
 const CHARACTERS = Object.freeze({ lt: '<', gt: '>', tab: '\t', newline: '\n', slashnewline: '\\\n', quote: '"', singlequote: "'", space: ' ', amp: '&', nbsp: '\u00a0' });
-const ATTRIBUTES = new Set(['if', 'ifnot', 'ifin', 'ifnotin', 'ucase', 'lcase', 'expression', 'default', 'value', 'repeat']);
+const ATTRIBUTES = new Set(['if', 'ifnot', 'ifin', 'ifnotin', 'ucase', 'lcase', 'expression', 'default', 'value', 'repeat', 'json', 'iftype', 'format', 'precision', 'width', 'prefix']);
 const BLOCKS = new Set(['whitespaceclear', 'singlewhitespace']);
 
 function _ParseTemplate(_source, _options) {
@@ -25,7 +28,15 @@ function _ParseTemplate(_source, _options) {
     if (end === _source.length) Fail('TAG_SYNTAX', 'Unclosed tag; use <lt/> for a literal less-than operator.', { offset: start });
     const raw = _source.slice(start, end + 1); const closing = raw.startsWith('</'); const self = raw.endsWith('/>');
     const parser = new Reader(raw.slice(closing ? 2 : 1, self ? -2 : -1), _options.maxDepth);
-    const name = parser.Identifier(); SafeKey(name);
+    let name = parser.Identifier(); SafeKey(name);
+    while (parser.text[parser.pos] === '.' || parser.text[parser.pos] === '[') {
+      if (parser.text[parser.pos] === '.') { parser.pos++; const part = parser.Identifier(); SafeKey(part); name += '.' + part; }
+      else {
+        const match = /^\[(0|[1-9]\d*)\]/.exec(parser.text.slice(parser.pos));
+        if (!match || !Number.isSafeInteger(Number(match[1]))) Fail('TAG_SYNTAX', 'Expected a nonnegative array index.');
+        parser.pos += match[0].length; name += match[0];
+      }
+    }
     if (closing) {
       parser.End();
       if (stack.length === 1 || stack.at(-1).name !== name) Fail('TAG_NESTING', `Unexpected closing tag: ${name}.`, { offset: start });
@@ -43,6 +54,11 @@ function _ParseTemplate(_source, _options) {
         }
       }
       if (attributes.filter(([key]) => key.startsWith('if')).length > 1) Fail('TAG_SYNTAX', 'Use nested tags for multiple conditions.', { offset: start });
+      if (keys.has('json') && (attributes.at(-1)[0] !== 'json' || attributes.at(-1)[1] !== true || !self)) Fail('TAG_SYNTAX', 'json must be the last attribute of a self-closing tag.');
+      if (['precision','width','prefix'].some(key => keys.has(key)) && !keys.has('format')) Fail('INVALID_FORMAT', 'Numeric modifiers require format.');
+      for (const [key, value] of attributes) {
+        if (['precision','width'].includes(key) && (typeof value !== 'string' || !/^(0|[1-9]\d*)$/.test(value))) Fail('INVALID_FORMAT', 'Numeric modifiers require quoted nonnegative decimal integers.');
+      }
       if ((name === 'context' || name === 'info') && !self) Fail('TAG_SYNTAX', 'Context metadata must be self-closing.', { offset: start });
       const node = { name, attributes, self, raw, nodes: [], offset: start };
       stack.at(-1).nodes.push(node);
@@ -89,16 +105,28 @@ function _Render(_nodes, _context, _options) {
       const inner = _Render(node.nodes, _context, _options);
       Add(name === 'whitespaceclear' ? inner.replace(/\s/g, '') : inner.replace(/\s+/g, ' ').trim()); continue;
     }
-    const isCharacter = Object.hasOwn(CHARACTERS, name); const exists = Object.hasOwn(_context, name);
-    let value = isCharacter ? CHARACTERS[name] : _context[name];
+    const isCharacter = Object.hasOwn(CHARACTERS, name); const found = Lookup(_context, name); const exists = found.exists;
+    let value = isCharacter ? CHARACTERS[name] : found.value;
     if (!exists && !isCharacter && !attributes.some(([key]) => key === 'default' || key === 'value')) {
       if (_options.missing === 'error') Fail('MISSING_PARAMETER', `Missing parameter: ${name}.`, { parameter: name, offset: node.offset });
       value = '';
     }
-    if (value !== null && typeof value === 'object') Fail('INVALID_VALUE', `Parameter ${name} is not scalar.`, { parameter: name });
     let visible = true;
     for (const [key, argument] of attributes) {
-      if (key.startsWith('if')) visible = _Condition(value, argument, key);
+      if (key === 'iftype') {
+        if (typeof argument !== 'string' || argument.split('|').some(type => !['null','boolean','number','string','array','object'].includes(type))) Fail('TAG_SYNTAX', 'Unknown type condition.');
+        visible = argument.split('|').includes(ValueType(value));
+      } else if (key === 'json') value = Serialize(value, _options);
+      else if (key === 'format') {
+        const modifiers = Object.fromEntries(attributes);
+        value = FormatNumber(value, argument, {
+          precision: modifiers.precision === undefined ? undefined : Number(modifiers.precision),
+          width: modifiers.width === undefined ? 0 : Number(modifiers.width),
+          prefix: modifiers.prefix ?? ''
+        });
+      } else if (['precision','width','prefix'].includes(key)) continue;
+      else if (value !== null && typeof value === 'object') Fail('INVALID_VALUE', `Parameter ${name} requires json or iftype.`, { parameter: name });
+      else if (key.startsWith('if')) visible = _Condition(value, argument, key);
       else if (key === 'default') { if (value == null || !exists && !isCharacter) value = argument; }
       else if (key === 'value') value = argument;
       else if (key === 'ucase') value = String(value ?? '').toUpperCase();
@@ -111,6 +139,7 @@ function _Render(_nodes, _context, _options) {
       }
     }
     if (!visible) continue;
+    if (value !== null && typeof value === 'object' && (self || !attributes.some(([key]) => key === 'iftype'))) Fail('INVALID_VALUE', `Parameter ${name} is not scalar.`, { parameter: name });
     Add(self ? String(value ?? '') : _Render(node.nodes, _context, _options));
   }
   return output;
@@ -141,7 +170,7 @@ export function Render(_template, _context = {}, _options = {}) {
   const context = CopyData(_context, 0, options);
   if (!context || typeof context !== 'object' || Array.isArray(context)) Fail('INVALID_PARAMETERS', 'Expected a context record.');
   if (JSON.stringify(context).length > options.maxInput) Fail('INPUT_LIMIT', 'Context exceeds the input limit.');
-  return _Render(_ParseTemplate(_template, options), context, options);
+  return Output(_Render(_ParseTemplate(_template, options), context, options), options);
 }
 /** Specialize the complete definition once per named model. */
 export function Generate(_models, _template, _options = {}) {
@@ -152,7 +181,7 @@ export function Generate(_models, _template, _options = {}) {
       const source = _Render(nodes, { ...parameters, idName, IDNAME: idName.toUpperCase() }, options);
       total += source.length;
       if (total > options.maxTotalOutput) Fail('OUTPUT_LIMIT', 'Combined outputs exceed the limit.');
-      outputs[idName] = source;
+      outputs[idName] = Output(source, options);
     } catch (error) { if (error && typeof error === 'object') error.modelId = idName; throw error; }
   }
   return outputs;

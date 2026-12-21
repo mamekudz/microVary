@@ -14,7 +14,7 @@ export async function Check() { await (await import('./scripts/check.mjs')).Chec
 export async function UnitTests() {
   const { spawn } = await import('node:child_process');
   await new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ['--test', 'tests/infrastructure.test.mjs', 'implementations/javascript/test/runtime.test.mjs'], { stdio: 'inherit', windowsHide: true });
+    const child = spawn(process.execPath, ['--test', 'tests/infrastructure.test.mjs', 'implementations/javascript/test/runtime.test.mjs', 'implementations/javascript/test/structured.test.mjs', 'implementations/javascript/test/inheritance.test.mjs implementations/javascript/test/class-generator.test.mjs'], { stdio: 'inherit', windowsHide: true });
     child.on('error', reject);
     child.on('exit', code => code === 0 ? resolve() : reject(new Error('Tests failed with exit code <code/>.<context="task error"/>'.i18xTrans({ code }))));
   });

@@ -1,6 +1,6 @@
 {
   "name": "microvary-workspace",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -8,15 +8,17 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/infrastructure.test.mjs implementations/javascript/test/runtime.test.mjs",
+    "test": "node --test tests/infrastructure.test.mjs implementations/javascript/test/runtime.test.mjs implementations/javascript/test/structured.test.mjs implementations/javascript/test/inheritance.test.mjs implementations/javascript/test/class-generator.test.mjs",
     "check": "node scripts/check.mjs",
     "tasks": "gulp --tasks",
     "build": "gulp Build",
     "conformance": "gulp Conformance",
-    "docs": "gulp Documentation"
+    "docs": "gulp Documentation",
+    "typecheck": "tsc --noEmit --strict --module NodeNext --target ES2022 tests/types/core.mts"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "acorn": "8.19.2",
     "ajv": "8.20.0",
     "gulp": "5.0.1",
     "gulp-mu-build-filter": "2.0.8",

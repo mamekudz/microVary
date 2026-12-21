@@ -1,0 +1,849 @@
+{
+  "profile": "model-composition-1",
+  "vectors": [
+    {
+      "id": "original-scan-not-dfs",
+      "operation": "compose",
+      "models": {
+        "Child": {
+          "modelInfo": {
+            "inherits": [
+              "B",
+              "A"
+            ],
+            "isVirtual": false
+          }
+        },
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false
+          }
+        },
+        "B": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "order"
+      ],
+      "expected": [
+        "A",
+        "B",
+        "Child"
+      ]
+    },
+    {
+      "id": "scan-progress-within-pass",
+      "operation": "compose",
+      "models": {
+        "Child": {
+          "modelInfo": {
+            "inherits": [
+              "A"
+            ],
+            "isVirtual": false
+          }
+        },
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false
+          }
+        },
+        "Other": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "order"
+      ],
+      "expected": [
+        "A",
+        "Other",
+        "Child"
+      ]
+    },
+    {
+      "id": "virtual-contributes",
+      "operation": "compose",
+      "models": {
+        "Child": {
+          "modelInfo": {
+            "inherits": [
+              "Base"
+            ],
+            "isVirtual": false
+          }
+        },
+        "Base": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": true,
+            "properties": {
+              "x": {
+                "type": "int",
+                "default": 7
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "properties",
+        "x",
+        "default"
+      ],
+      "expected": 7
+    },
+    {
+      "id": "virtual-is-not-concrete",
+      "operation": "compose",
+      "models": {
+        "Child": {
+          "modelInfo": {
+            "inherits": [
+              "Base"
+            ],
+            "isVirtual": false
+          }
+        },
+        "Base": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": true
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "concreteModels"
+      ],
+      "expected": [
+        "Child"
+      ]
+    },
+    {
+      "id": "virtual-base-keeps-self",
+      "operation": "compose",
+      "models": {
+        "Base": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": true
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "virtualModels"
+      ],
+      "expected": [
+        "Base"
+      ]
+    },
+    {
+      "id": "property-last-whole-entry",
+      "operation": "compose",
+      "models": {
+        "Child": {
+          "modelInfo": {
+            "inherits": [
+              "Base"
+            ],
+            "isVirtual": false,
+            "properties": {
+              "x": {
+                "default": null
+              }
+            }
+          }
+        },
+        "Base": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": true,
+            "properties": {
+              "x": {
+                "type": "int",
+                "default": 2,
+                "extra": true
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "properties",
+        "x"
+      ],
+      "expected": {
+        "default": null,
+        "static": false
+      }
+    },
+    {
+      "id": "static-over-instance",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "properties": {
+              "x": {
+                "default": 1
+              }
+            },
+            "staticProperties": {
+              "x": {
+                "default": 2
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "properties",
+        "x"
+      ],
+      "expected": {
+        "default": 2,
+        "static": true
+      }
+    },
+    {
+      "id": "configuration-first-input-not-topology",
+      "operation": "compose",
+      "models": {
+        "Child": {
+          "modelInfo": {
+            "inherits": [
+              "Base"
+            ],
+            "isVirtual": false,
+            "configs": {
+              "n": {
+                "default": 3
+              }
+            }
+          }
+        },
+        "Base": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "configs": {
+              "n": {
+                "default": 1
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "configs",
+        "n",
+        "default"
+      ],
+      "expected": 3
+    },
+    {
+      "id": "diamond-once",
+      "operation": "compose",
+      "models": {
+        "D": {
+          "modelInfo": {
+            "inherits": [
+              "L",
+              "R"
+            ],
+            "isVirtual": false
+          }
+        },
+        "R": {
+          "modelInfo": {
+            "inherits": [
+              "B"
+            ],
+            "isVirtual": false,
+            "properties": {
+              "x": {
+                "default": 3
+              }
+            }
+          }
+        },
+        "L": {
+          "modelInfo": {
+            "inherits": [
+              "B"
+            ],
+            "isVirtual": false,
+            "properties": {
+              "x": {
+                "default": 2
+              }
+            }
+          }
+        },
+        "B": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": true,
+            "properties": {
+              "x": {
+                "default": 1
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "order"
+      ],
+      "expected": [
+        "B",
+        "R",
+        "L",
+        "D"
+      ]
+    },
+    {
+      "id": "diamond-precedence-catalogue",
+      "operation": "compose",
+      "models": {
+        "D": {
+          "modelInfo": {
+            "inherits": [
+              "L",
+              "R"
+            ],
+            "isVirtual": false
+          }
+        },
+        "R": {
+          "modelInfo": {
+            "inherits": [
+              "B"
+            ],
+            "isVirtual": false,
+            "properties": {
+              "x": {
+                "default": 3
+              }
+            }
+          }
+        },
+        "L": {
+          "modelInfo": {
+            "inherits": [
+              "B"
+            ],
+            "isVirtual": false,
+            "properties": {
+              "x": {
+                "default": 2
+              }
+            }
+          }
+        },
+        "B": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "properties": {
+              "x": {
+                "default": 1
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "propertyOwners",
+        "x"
+      ],
+      "expected": "L"
+    },
+    {
+      "id": "virtual-init-lifecycle",
+      "operation": "compose",
+      "models": {
+        "Child": {
+          "modelInfo": {
+            "inherits": [
+              "Base"
+            ],
+            "isVirtual": false,
+            "staticMethodes": {
+              "Init": {
+                "kind": "function",
+                "source": "function(){child();}"
+              }
+            }
+          }
+        },
+        "Base": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": true,
+            "staticMethodes": {
+              "Init": {
+                "kind": "function",
+                "source": "function(){base();}"
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "lifecycle",
+        "Init"
+      ],
+      "expected": [
+        "Base_Init",
+        "Child_Init"
+      ]
+    },
+    {
+      "id": "methods-qualified-not-overridden",
+      "operation": "compose",
+      "models": {
+        "Child": {
+          "modelInfo": {
+            "inherits": [
+              "Base"
+            ],
+            "isVirtual": false,
+            "methodes": {
+              "OnConfig": {
+                "kind": "function",
+                "source": "function(){child();}"
+              }
+            }
+          }
+        },
+        "Base": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "methodes": {
+              "OnConfig": {
+                "kind": "function",
+                "source": "function(){base();}"
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "methods",
+        "Base_OnConfig",
+        "body",
+        "source"
+      ],
+      "expected": "function(){base();}"
+    },
+    {
+      "id": "default-life-not-inherited",
+      "operation": "compose",
+      "models": {
+        "Child": {
+          "modelInfo": {
+            "inherits": [
+              "Base"
+            ],
+            "isVirtual": false
+          }
+        },
+        "Base": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "methodes": {
+              "OnIntoLife": {
+                "kind": "function",
+                "source": "function(){return true;}"
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "methods",
+        "Child_OnIntoLife",
+        "body",
+        "source"
+      ],
+      "expected": "function()/*#bool*/{return false;}"
+    },
+    {
+      "id": "resource-concatenation-keeps-duplicates",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "resources": {
+              "tiles": [
+                "a",
+                "a"
+              ]
+            }
+          }
+        },
+        "B": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "resources": {
+              "tiles": [
+                "a"
+              ]
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "resources",
+        "tiles"
+      ],
+      "expected": [
+        {
+          "modelId": "A",
+          "path": "a"
+        },
+        {
+          "modelId": "A",
+          "path": "a"
+        },
+        {
+          "modelId": "B",
+          "path": "a"
+        }
+      ]
+    },
+    {
+      "id": "using-not-inheritance-order",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "usings": [
+              "B"
+            ]
+          }
+        },
+        "B": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "order"
+      ],
+      "expected": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "using-cycle-legal",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "usings": [
+              "B"
+            ]
+          }
+        },
+        "B": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "usings": [
+              "A"
+            ]
+          }
+        }
+      },
+      "options": {},
+      "path": [
+        "order"
+      ],
+      "expected": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "root-closure-with-using",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [
+              "Base"
+            ],
+            "isVirtual": false,
+            "usings": [
+              "Utility"
+            ]
+          }
+        },
+        "Unused": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false
+          }
+        },
+        "Base": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": true
+          }
+        },
+        "Utility": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": true
+          }
+        }
+      },
+      "options": {
+        "roots": [
+          "A"
+        ]
+      },
+      "path": [
+        "order"
+      ],
+      "expected": [
+        "Base",
+        "Utility",
+        "A"
+      ]
+    },
+    {
+      "id": "variant-property-filter",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "properties": {
+              "x": {
+                "default": 1,
+                "variants": [
+                  "UCS"
+                ]
+              },
+              "y": {
+                "default": 2
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "variants": [
+          "WJS"
+        ]
+      },
+      "path": [
+        "propertyOwners"
+      ],
+      "expected": {
+        "y": "A"
+      }
+    },
+    {
+      "id": "unknown-base",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [
+              "Missing"
+            ],
+            "isVirtual": false
+          }
+        }
+      },
+      "options": {},
+      "path": [],
+      "error": "UNKNOWN_BASE"
+    },
+    {
+      "id": "unknown-using",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "usings": [
+              "Missing"
+            ]
+          }
+        }
+      },
+      "options": {},
+      "path": [],
+      "error": "UNKNOWN_USING"
+    },
+    {
+      "id": "cycle",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [
+              "B"
+            ],
+            "isVirtual": false
+          }
+        },
+        "B": {
+          "modelInfo": {
+            "inherits": [
+              "A"
+            ],
+            "isVirtual": false
+          }
+        }
+      },
+      "options": {},
+      "path": [],
+      "error": "INHERITANCE_CYCLE"
+    },
+    {
+      "id": "self-cycle",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [
+              "A"
+            ],
+            "isVirtual": false
+          }
+        }
+      },
+      "options": {},
+      "path": [],
+      "error": "INHERITANCE_CYCLE"
+    },
+    {
+      "id": "invalid-virtual",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "isVirtual": "yes"
+          }
+        }
+      },
+      "options": {},
+      "path": [],
+      "error": "INVALID_MODEL"
+    },
+    {
+      "id": "work-limit",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false
+          }
+        }
+      },
+      "options": {
+        "maxGraphSteps": 1
+      },
+      "path": [],
+      "error": "GRAPH_LIMIT"
+    },
+    {
+      "id": "method-string-not-descriptor",
+      "operation": "compose",
+      "models": {
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "methodes": {
+              "Run": "function(){}"
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [],
+      "error": "INVALID_METHOD"
+    },
+    {
+      "id": "method-name-collision",
+      "operation": "compose",
+      "models": {
+        "A_B": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "methodes": {
+              "C": {
+                "kind": "function",
+                "source": "function(){}"
+              }
+            }
+          }
+        },
+        "A": {
+          "modelInfo": {
+            "inherits": [],
+            "isVirtual": false,
+            "methodes": {
+              "B_C": {
+                "kind": "function",
+                "source": "function(){}"
+              }
+            }
+          }
+        }
+      },
+      "options": {},
+      "path": [],
+      "error": "METHOD_COLLISION"
+    }
+  ]
+}

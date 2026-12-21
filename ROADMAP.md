@@ -1,91 +1,42 @@
 # Roadmap
 
-Priorities follow phase order. Foundation work does not close unresolved analysis gates. No phase implies release authorization.
+No milestone authorizes publication. Product version: 0.2.0; spec profiles are versioned separately. The earlier phase roadmap is superseded by these evidence-based milestones.
 
-## Phase 0 — Analysis and design
+## 0.1 — Original source templates (implemented)
 
-Work: Confirm Oxyd snapshot and trace inheritance/merge/animation fixtures; review i18x subset.
+Named model heads, i18x-style expansion, preserved methods/type markers, Gulp/CLI, TypeScript declarations and MIT packaging. Oxyd marble/floor references and the Bolo Cube integration establish source-generation requirements. 0.1.1 adds direct in-memory examples and separate multilingual repository/npm documentation.
 
-Dependencies: No dependencies.
+## 0.2 — Structured values and safe output (implemented)
 
-Acceptance: Evidence-backed syntax proposal, discrepancy log and scope approved.
+- Own nested-property and array-index access; explicit json serialization of null, booleans, numbers, strings, records and arrays.
+- Typed conditions and unchanged scalar conditions; all previously valid text templates remain text by default.
+- text/json/data core modes; strict JSON validation without execution; one-value Render and all-model Generate/Expand.
+- Decimal, hex, binary, octal, scientific, precision, padding and prefix formatting without locale dependence.
+- Same pure core in Node and browser; JSON file adapters and declarations.
+- Bolo Cube data example with all eight color modes, 26 family colors, explicit runtime inputs and hex source formatting. Patterns/physical floors use the same general data contract.
+- General executable class emission from original model/library declarations, explicit engine bindings and complete type metadata for downstream converters.
+- Original Oxyd multiple inheritance and virtual models, exact collection/dispatch rules and full original dependency regression.
+- Shared positive/negative vectors, original output comparison, malicious-input checks, browser evidence and local performance/memory measurements.
 
-Open decisions: Multiple inheritance, reference timing, permitted expressions.
+Iteration is deferred: array/record transport works now; loops require separately specified aliases, ordering and work budgets. Parsing once across multiple calls remains a 0.3 API. Oxyd inheritance and model composition are implemented explicitly through ResolveModelGraph/ComposeModels and the separate source parser; see spec/inheritance-v1.md. General JavaScript class generation, typed callbacks, registries, configuration and lifecycle methods are implemented in class-v1.md. Only concrete engine dependencies remain host inputs.
 
-## Phase 1 — Project foundation
+## 0.3 — Parameter merging and prepared runtime templates (design)
 
-Work: Maintain package roots, common rules, µGulp tasks, CI and vector harness.
+Resolve opt-in ordered base dependencies, abstract bases, recursive record merge, whole-array replacement, explicit null, runtime overrides and immutable prepared templates. Preserve the existing meaning of all model parameters. Oxyd already has multiple inheritance, virtual models, dependency validation, property collection and qualified method/lifecycle composition; use those findings and fixtures rather than assuming a single-base JSON merge reproduces it.
 
-Dependencies: Initial reference analysis.
+Acceptance: approved conflict/diamond semantics; no mutation; unknown-base/cycle chains; deterministic limits; Compile/ExpandModel reuse the current parser and renderer; repeated-runtime browser measurements. Keep generic parameter inheritance separate from engine-specific model composition. Incompatible syntax changes require prior user agreement.
 
-Acceptance: Clean install, infrastructure checks and task discovery pass; unavailable libraries fail explicitly.
+## 0.4 — Native implementations and conformance (planned)
 
-Open decisions: CI platforms, licenses, runtime baselines.
+C#, PHP and C++ ports of the same profiles, executable adapters for the shared vectors, numeric/Unicode/ordering/error parity, compiler and platform coverage. Unity/Unreal examples only after their adapters work. No unavailable port is counted as a pass. Native runtime baselines and packaging remain decisions to record.
 
-## Phase 2 — JavaScript reference
+## 1.0 — Stable API (planned)
 
-Work: Implement immutable merge, validation, resolver, references, errors, ESM/browser API, types and muvary CLI.
+Ratified specification, migration guarantees, independently checked conformance, reproducible packages, documented reference integrations and explicit release authorization for every platform.
 
-Dependencies: Reviewed syntax and foundation.
+## Separate integration work
 
-Acceptance: Positive/negative vectors pass; browser and CLI tests, pollution/cycle/limit regressions and package smoke test pass.
-
-Open decisions: Public API, browser floor and schema validator.
-
-## Phase 3 — Conformance specification
-
-Work: Ratify semantic version, canonical bytes and central adapter protocol.
-
-Dependencies: Reference implementation and independent review.
-
-Acceptance: Exact expected vectors plus malformed input, Unicode, numeric boundaries and error ordering; no self-generated oracle.
-
-Open decisions: Number serialization and profile evolution.
-
-## Phase 4 — Other implementations
-
-Work: Implement C#, PHP and C++; independent tests, builds and packaging.
-
-Dependencies: Ratified specification.
-
-Acceptance: All four adapters pass identical vectors; Windows/macOS/Linux coverage and target compilers verified.
-
-Open decisions: Unity framework baseline, PHP floor, C++ standard/JSON dependency.
-
-## Phase 5 — Code generation
-
-Work: Design safe templates and explicit output plugins, compile generated artifacts.
-
-Dependencies: Stable resolved-data contract.
-
-Acceptance: Deterministic JS/C#/C++ output, escaping and traversal tests; no implicit code execution.
-
-Open decisions: Template engine and plugin capabilities.
-
-## Phase 6 — Game development
-
-Work: Synthetic browser/headless, Unity and Unreal examples; evaluate Oxyd and Bolo Cube.
-
-Dependencies: Generators and ports.
-
-Acceptance: Equivalent logical data with engine-specific presentation; reviewed legacy comparison and AIGCF catalog provenance.
-
-Open decisions: Resource mapping, animation units and SDK availability.
-
-## Phase 7 — Publication
-
-Work: Select license, package ownership, release automation, website and tutorials.
-
-Dependencies: All preceding release gates and explicit authorization.
-
-Acceptance: Approved rights, complete docs, package audits, reproducible artifacts and separate publication approval.
-
-Open decisions: Registry names, distribution channels and support policy.
-
-## Revised Phase 0 acceptance
-
-Trace variant-table expansion and dynamic keys/names/references/conditional code from Oxyd, not only merge semantics. Review the colored-marble and floor-plate original template reproduction in examples/generation before fixing input syntax. Prototype templates and context production early; Phase 5 remains production generators and packaging, not the first consideration of template generation.
-
-Follow-up: implement the recorded [microJS2CS compatibility requirements](docs/integrations/microjs2cs-follow-up.md) later, without simplifying the original methods.
-
-Implemented JavaScript milestone: safe named-model header parsing, dynamic source generation, original expression/condition profile, Gulp adapter, CLI, declarations and runtime tests. Native ports, full i18x formatting, model linking and unfinished microJS2CS integration remain separate work. Package documentation now has its own de-DE/en-US sources under dev/docs/npm; the repository retains eight-language development/reference documentation.
+- i18x catalogs/locales stay outside the core; do not claim the entire i18x format engine.
+- [microJS2CS follow-up](docs/integrations/microjs2cs-follow-up.md): preserve typed source and resolve unsupported original methods later; no converter changes in this project.
+- Bolo OKLCH, material behavior, game physics, resource loading and UI remain host functions. Reference repository is read-only.
+- [Architecture analysis](docs/architecture/data-runtime.md), [profile 2](spec/template-v2.md), [runtime draft](spec/runtime-v3-draft.md).
