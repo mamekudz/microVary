@@ -87,5 +87,6 @@
   "<project/> V<version/><context=\"µDisplayName\"/>": "<project/> V<version/>",
   "Release history up to V<version/><context=\"µDisplayName\"/>": "Versionshistorie bis V<version/>",
   "Prepare outputs, stage all non-ignored changes and commit using RELEASES.json.<context=\"µDescription\"/>": "Ausgaben vorbereiten, alle nicht ignorierten Änderungen vormerken und mit RELEASES.json committen.",
-  "Prepare, stage and commit using RELEASES.json, then push on success.<context=\"µDescription\"/>": "Vorbereiten, vormerken, mit RELEASES.json committen und bei Erfolg pushen."
+  "Prepare, stage and commit using RELEASES.json, then push on success.<context=\"µDescription\"/>": "Vorbereiten, vormerken, mit RELEASES.json committen und bei Erfolg pushen.",
+  "Publishing is blocked: the library implementation and package release are still pending.<context=\"task error\"/>": "Veröffentlichung gesperrt: Bibliotheksimplementierung und Paketfreigabe stehen noch aus."
 }

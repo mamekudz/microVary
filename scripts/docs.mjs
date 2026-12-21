@@ -1,7 +1,8 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, copyFile } from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
 const languages = [['en-US','English'],['de-DE','Deutsch'],['fr-FR','Français'],['es-ES','Español'],['ru-RU','Русский'],['ja-JP','日本語'],['ko-KR','한국어'],['zh-CN','简体中文']];
 export async function BuildDocs() {
+  await copyFile(new URL('LICENSE', root), new URL('implementations/javascript/LICENSE', root));
   const sections = new Map();
   for (const [locale, title] of languages) {
     const source = await readFile(new URL(`dev/docs/readme/${locale === 'de-DE' ? 'de-DE.src' : locale}.md`, root), 'utf8');

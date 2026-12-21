@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },
@@ -16,8 +16,9 @@
     "docs": "gulp Documentation"
   },
   "devDependencies": {
+    "ajv": "8.20.0",
     "gulp": "5.0.1",
-    "gulp-mu-gulp-api": "0.9.0",
-    "ajv": "8.20.0"
+    "gulp-mu-build-filter": "2.0.8",
+    "gulp-mu-gulp-api": "0.9.0"
   }
 }

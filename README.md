@@ -14,7 +14,210 @@ A universal framework for declarative variant management, structured data transf
 
 Foundation only: the libraries and variant resolver are not implemented yet. JavaScript/TypeScript, C#, PHP and C++ will share one specification and conformance suite. Games are a reference use case; the core remains engine-independent.
 
-The planned npm package is `gulp-mu-vary`, and the CLI is `muvary`. Nothing is published; licensing is undecided. The core is intended to work in browsers without Gulp or Node.js.
+The npm package is `gulp-mu-vary`, and the CLI is `muvary`. Licensed under MIT. The core is intended to work in browsers without Gulp or Node.js.
+
+### Original examples: model header and dynamic definition
+
+The header declares named models and their parameters. After `//#TEMPLATE:` comes the shared dynamic definition. The importer adds `idName` and `IDNAME` for each model and expands that definition through i18x. The result is complete model source including methods, not just JSON data. These are identified excerpts; the runnable reference workflow processes both complete original files.
+
+#### Marbles: eight models, one definition
+
+The marble header has no `displayName`. Its original fields are `no`, `colorName` and `dscpColorName`. The definition reuses these parameters in configuration keys, references, method bodies and editor labels.
+
+```javascript
+{
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+}
+//#TEMPLATE:
+```
+
+```text
+// Separate original lines; not a standalone JavaScript object.
+ngPlayerMarble<colorName/>Mass:{
+this.SetLiveConfig(this.<idName/>_OnConfig);
+displayName:"NG <colorName/> Player Marble",
+shortDscr:'A <dscpColorName/> player marble.'
+```
+
+This is the complete original OnConfig method, retaining the double semicolon and commented previous friction formula. Red produces the following method, including inventory mass and spike effects.
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarbleRedFriction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarbleRedFriction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarbleRedCollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarbleRedElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+`ngPlayerMarble<colorName/>Mass` becomes `ngPlayerMarbleRedMass` (original default 1000.0, type double, unit gr). `this.<idName/>_OnConfig` becomes `this.NGPlayerMarbleRedActor_OnConfig`; `OxydColors.COLOR_<colorName ucase/>` becomes `OxydColors.COLOR_RED`. The editor name becomes “NG Red Player Marble” and its description “A red player marble.” Blue uses Blue/BLUE/blue; model identifiers retain NGPlayerMarble…Actor.
+
+#### Metal plates: actual methods and conditional definitions
+
+The original header declares nine models: Random, Full, Quarter, four QuarterHalf directions and two Half forms. Here displayName really is a header parameter. HalfHorizonal preserves the original spelling. The following complete method belongs to the shared definition.
+
+```javascript
+{
+	NGMetalPlatesRandomFloor:{displayName:"NG Metal Plates Random Floor",random:true,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloorVirtual",editTileOffset:1},
+	NGMetalPlatesFullFloor:{displayName:"NG Metal Plates Full Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloors",editTileOffset:0},
+	NGMetalPlatesQuarterFloor:{displayName:"NG Metal Plates Quarter Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:1,editTileSeries:"NGMetalPlatesFloors",editTileOffset:1},
+	NGMetalPlatesQuarterHalfEastFloor:{displayName:"NG Metal Plates Quarter Half East Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:2,editTileSeries:"NGMetalPlatesFloors",editTileOffset:2},
+	NGMetalPlatesQuarterHalfNorthFloor:{displayName:"NG Metal Plates Quarter Half North Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:3,editTileSeries:"NGMetalPlatesFloors",editTileOffset:3},
+	NGMetalPlatesQuarterHalfWestFloor:{displayName:"NG Metal Plates Quarter Half West Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:4,editTileSeries:"NGMetalPlatesFloors",editTileOffset:4},
+	NGMetalPlatesQuarterHalfSouthFloor:{displayName:"NG Metal Plates Quarter Half South Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:5,editTileSeries:"NGMetalPlatesFloors",editTileOffset:5},
+	NGMetalPlatesHalfVerticalFloor:{displayName:"NG Metal Plates Half Vertical Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:6,editTileSeries:"NGMetalPlatesFloors",editTileOffset:6},
+	NGMetalPlatesHalfHorizonalFloor:{displayName:"NG Metal Plates Half Horizonal Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:7,editTileSeries:"NGMetalPlatesFloors",editTileOffset:7},
+}
+//#TEMPLATE:
+```
+
+```javascript
+OnIntoLife:function()/*#bool*/{
+	this.ngMaterial=OxydObject.NG_MATERIAL_METAL;
+	this.floorFriction=1.0-(OxydObject.ngMetalPlatesFriction/100.0);
+	this.SetLiveConfig(this.NGMetalPlatesFloorModel_OnConfig,OxydObject.OXOBJID_NGMETALPLATESFLOORMODEL);
+	this.OnIntoDeath=this.NGMetalPlatesFloorModel_OnIntoDeath;
+	this.OnActorOver=this.NGBaseModel_NormalFloorActorOver;
+	this.SetDisplayModel(OxydObject.tiles_<tileSeries/>+<random if="true">this.RandomInt(0,7)</random><random if="false"><tileOffset/></random>);
+	return false;
+},
+```
+
+For NGMetalPlatesRandomFloor the final call becomes `this.SetDisplayModel(OxydObject.tiles_NGMetalPlatesFloors+this.RandomInt(0,7));`; for NGMetalPlatesQuarterFloor it becomes `this.SetDisplayModel(OxydObject.tiles_NGMetalPlatesFloors+1);`. Random selection happens when OnIntoLife runs. Material, friction, live configuration and event references remain intact. The Random editor preview uses tiles_NGMetalPlatesFloorVirtual+1; Quarter uses tiles_NGMetalPlatesFloors+1.
+
+#### i18x, operators and translation stages
+
+In template text, `<lt/>` and `<gt/>` emit literal operator characters; actual placeholder and conditional delimiters remain tags. `<gt/>=` becomes `>=`, `<lt/>=` becomes `<=`, and `<gt/><gt/>` becomes `>>`. This also applies inside target-specific comment blocks because the entire definition passes through i18x. Generated JavaScript/C# uses ordinary operators.
+
+```javascript
+// Original template line:
+if(_changeType<gt/>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+// After template expansion:
+if(_changeType>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+```
+
+The original marble template has English labels without context tags; OxydModels.cs collects model phrases separately through i18n.GetText. The requested i18x integration retains en-US source phrases with context for a later translation pass. The following integration example adds only context metadata to the original name. Character tags protect that context tag during model generation. Variant records do not contain locale maps.
+
+```javascript
+// Integration addition: preserve context for a SECOND i18x pass.
+// First pass: model parameters; en-US source is retained.
+const source = 'NG <colorName/> Player Marble<lt/>context="Oxyd model display name"/<gt/>';
+const phrase = source.i18xTrans({colorName:"Red"}, "en-US");
+// NG Red Player Marble<context="Oxyd model display name"/>
+const registered = phrase.i18xRegister();
+const label = registered.i18xTrans({}, "en-US");
+// NG Red Player Marble
+// Feed generated phrases to the translation extraction/catalog workflow.
+// A scanner of literal source strings alone cannot discover every generated phrase.
+```
+
+#### Combining gulp-mu-build-filter and microJS2CS
+
+The original MoveRoll method includes a double type annotation, a UCS block and C# syntax inside that comment block. Select the target after model expansion and preserve type metadata for conversion. gulp-mu-build-filter 2.0.8 removes the UCS block for WJS; for UCS it retains it with ####C#### prefixes. That output is not compiled C# and cannot be imported unchanged as a JavaScript function.
+
+```javascript
+MoveRoll:function(){
+	var /*#double*/f;
+	//console.log("MoveRoll mass "+this.mass);
+	this.force.AddMulV2D(this.controlForce,this.controlInfluence);
+	this.force.DivScalar(this.mass);
+	this.acceleration.AddVec(this.force);
+	this.acceleration.AddVec(OxydObject.ngBaseGravity);
+	this.velocity.AddVec(this.acceleration);
+	f=Math.min(Math.max(this.friction*this.floorFriction,0.0),1.0);
+	this.velocity.MulScalar(f);
+	this.velocity.SetToLimit(this.speedLimit);
+	this.oldPos.SetToVec(this.pos);
+	this.pos.AddPosVec(this.velocity,OxydObject.LANDSCAPE);
+	/*@ONLY_ALL_OF:UCS
+		this.Roll(this.velocity,this.shape2D.halfSize,this.drawLayer2D<gt/>OxydActorLists.DRAWLAYER_ONFLOOR||(OxydObject.LANDSCAPE.floors[(int)this.pos.x|0,(int)this.pos.y|0].groupSet&OxydGroupSets.FLOOR_GROUP_SPACE)!=0);
+	//@END*/
+	this.acceleration.Reset();
+	this.force.Reset();
+},
+```
+
+In addition, remove mode in 2.0.8 strips type markers such as `/*#double*/`. Keep the annotated expanded source separately for microJS2CS; filtered output alone is insufficient.
+
+```javascript
+import Filter from 'gulp-mu-build-filter';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('build/examples/generation/NGPlayerMarbleRedActor.model.js.txt', 'utf8');
+const wjs = Filter({text: source, mode: 'remove', unityvariants: ['WJS']});
+const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
+// WJS excludes the UCS-only Roll call.
+// UCS includes it with ####C####; downstream adaptation is still required.
+```
+
+The ConvertMethod call below receives unchanged generated original methods. microJS2CS 0.1.0 currently reports UNSUPPORTED_SHARED_BODY for both OnConfig and OnIntoLife. The converter is unfinished, so the examples are not simplified to fit it. Required extensions and original regression cases are tracked in docs/integrations/microjs2cs-follow-up.md. No successful C# build is claimed.
+
+```javascript
+import { ConvertMethod } from 'gulp-mu-js2cs';
+import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
+
+// Methods are defined, not invoked. No game globals are evaluated here.
+for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
+  try {
+    console.log(ConvertMethod(name, method));
+  } catch (error) {
+    console.log(name, error.code);
+  }
+}
+// microJS2CS 0.1.0:
+// OnConfig UNSUPPORTED_SHARED_BODY
+// OnIntoLife UNSUPPORTED_SHARED_BODY
+```
+
+#### Reference run and results
+
+The complete original files and original i18x implementation remain in the local reference projects. The script reads them and writes 17 complete model sources to build/examples/generation/*.model.js.txt without invoking game methods. It parses the simple headers of these two templates without eval; it is not a general µVary API. verify-originals.mjs additionally checks identifiers, methods, escapes, i18x, filtering and the current converter result.
+
+```javascript
+export function ExpandTemplate(_source, _translate) {
+  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
+  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
+  // These two original headers contain only records of strings/numbers/booleans.
+  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
+  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
+  const models = JSON.parse(header.trim());
+  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
+    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
+  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
+    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
+    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
+    return [idName, _translate(template, context)];
+  }));
+}
+```
+
+```powershell
+$env:OXYD_ROOT = 'C:/Projects/Oxyd'
+$env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+node examples/generation/generate.mjs
+node examples/generation/verify-originals.mjs
+```
+
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Development
 
@@ -41,7 +244,210 @@ Ein universelles Framework für deklarative Variantenverwaltung, strukturierte D
 
 Projektgrundlage: Die Bibliotheken und der Variantenauflöser sind noch nicht implementiert. JavaScript/TypeScript, C#, PHP und C++ sollen dieselbe Spezifikation und gemeinsame Conformance-Tests verwenden. Spiele sind ein Referenzanwendungsfall; der Kern bleibt engineunabhängig.
 
-Das geplante npm-Paket heißt `gulp-mu-vary`, die CLI `muvary`. Noch keine Veröffentlichung; die Lizenzentscheidung ist offen. Der Kern soll auch ohne Gulp und Node.js im Browser nutzbar sein.
+Das npm-Paket heißt `gulp-mu-vary`, die CLI `muvary`. Lizenz: MIT. Der Kern soll auch ohne Gulp und Node.js im Browser nutzbar sein.
+
+### Originalbeispiele: Modellkopf und dynamische Definition
+
+Der Kopf definiert benannte Modelle mit ihren Parametern. Nach `//#TEMPLATE:` folgt die gemeinsame dynamische Definition. Der Importer ergänzt pro Modell `idName` und `IDNAME` und wertet diese Definition mit i18x aus. Es entstehen vollständige Modellquellen einschließlich Methoden, keine bloßen JSON-Daten. Die folgenden Originalausschnitte sind ausdrücklich Ausschnitte; der ausführbare Referenzlauf verarbeitet beide vollständigen Originaldateien.
+
+#### Murmeln: acht Modelle, eine Definition
+
+Im Murmelkopf gibt es kein `displayName`. `no`, `colorName` und `dscpColorName` bleiben wie im Original. Die Definition verwendet dieselben Parameter in Konfigurationsschlüsseln, Verweisen, Methodencode und Editorbezeichnungen.
+
+```javascript
+{
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+}
+//#TEMPLATE:
+```
+
+```text
+// Separate original lines; not a standalone JavaScript object.
+ngPlayerMarble<colorName/>Mass:{
+this.SetLiveConfig(this.<idName/>_OnConfig);
+displayName:"NG <colorName/> Player Marble",
+shortDscr:'A <dscpColorName/> player marble.'
+```
+
+Dies ist die vollständige originale Methode `OnConfig`. Die doppelte Semikolonstelle und der auskommentierte ältere Reibungsansatz sind unverändert. Für Red entsteht genau die folgende Methode; die Inventarmasse und die Wirkung der Spikes bleiben enthalten.
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarbleRedFriction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarbleRedFriction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarbleRedCollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarbleRedElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+Der Schlüssel `ngPlayerMarble<colorName/>Mass` wird zu `ngPlayerMarbleRedMass` (Originalstandard: 1000.0, Typ double, Einheit gr). Der Methodenverweis `this.<idName/>_OnConfig` wird zu `this.NGPlayerMarbleRedActor_OnConfig`; `OxydColors.COLOR_<colorName ucase/>` wird zu `OxydColors.COLOR_RED`. `editInfo.displayName` ergibt „NG Red Player Marble“, `shortDscr` ergibt „A red player marble.“. Blue ergibt entsprechend Blue/BLUE/blue; die Modellkennungen bleiben NGPlayerMarble…Actor.
+
+#### Metallplatten: echte Methoden und bedingte Definition
+
+Der Originalkopf enthält neun Modelle, darunter Random, Full, Quarter, vier QuarterHalf-Richtungen und zwei Half-Formen. Hier steht `displayName` tatsächlich im Kopf. `HalfHorizonal` ist die originale Schreibweise und wird nicht stillschweigend korrigiert. Die folgende vollständige Methode stammt aus der gemeinsamen Definition.
+
+```javascript
+{
+	NGMetalPlatesRandomFloor:{displayName:"NG Metal Plates Random Floor",random:true,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloorVirtual",editTileOffset:1},
+	NGMetalPlatesFullFloor:{displayName:"NG Metal Plates Full Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloors",editTileOffset:0},
+	NGMetalPlatesQuarterFloor:{displayName:"NG Metal Plates Quarter Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:1,editTileSeries:"NGMetalPlatesFloors",editTileOffset:1},
+	NGMetalPlatesQuarterHalfEastFloor:{displayName:"NG Metal Plates Quarter Half East Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:2,editTileSeries:"NGMetalPlatesFloors",editTileOffset:2},
+	NGMetalPlatesQuarterHalfNorthFloor:{displayName:"NG Metal Plates Quarter Half North Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:3,editTileSeries:"NGMetalPlatesFloors",editTileOffset:3},
+	NGMetalPlatesQuarterHalfWestFloor:{displayName:"NG Metal Plates Quarter Half West Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:4,editTileSeries:"NGMetalPlatesFloors",editTileOffset:4},
+	NGMetalPlatesQuarterHalfSouthFloor:{displayName:"NG Metal Plates Quarter Half South Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:5,editTileSeries:"NGMetalPlatesFloors",editTileOffset:5},
+	NGMetalPlatesHalfVerticalFloor:{displayName:"NG Metal Plates Half Vertical Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:6,editTileSeries:"NGMetalPlatesFloors",editTileOffset:6},
+	NGMetalPlatesHalfHorizonalFloor:{displayName:"NG Metal Plates Half Horizonal Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:7,editTileSeries:"NGMetalPlatesFloors",editTileOffset:7},
+}
+//#TEMPLATE:
+```
+
+```javascript
+OnIntoLife:function()/*#bool*/{
+	this.ngMaterial=OxydObject.NG_MATERIAL_METAL;
+	this.floorFriction=1.0-(OxydObject.ngMetalPlatesFriction/100.0);
+	this.SetLiveConfig(this.NGMetalPlatesFloorModel_OnConfig,OxydObject.OXOBJID_NGMETALPLATESFLOORMODEL);
+	this.OnIntoDeath=this.NGMetalPlatesFloorModel_OnIntoDeath;
+	this.OnActorOver=this.NGBaseModel_NormalFloorActorOver;
+	this.SetDisplayModel(OxydObject.tiles_<tileSeries/>+<random if="true">this.RandomInt(0,7)</random><random if="false"><tileOffset/></random>);
+	return false;
+},
+```
+
+Bei NGMetalPlatesRandomFloor wird der letzte Aufruf zu `this.SetDisplayModel(OxydObject.tiles_NGMetalPlatesFloors+this.RandomInt(0,7));`, bei NGMetalPlatesQuarterFloor zu `this.SetDisplayModel(OxydObject.tiles_NGMetalPlatesFloors+1);`. Die Zufallsauswahl geschieht erst beim Aufruf von OnIntoLife. Material, Reibungsberechnung, Live-Konfiguration und Ereignisverweise bleiben erhalten. Im Editor liefert Random `tiles_NGMetalPlatesFloorVirtual+1`, Quarter dagegen `tiles_NGMetalPlatesFloors+1`.
+
+#### i18x, Operatoren und Übersetzungsdurchlauf
+
+Im Template-Text werden literale Operatorzeichen durch `<lt/>` und `<gt/>` ausgegeben; die Begrenzungen echter Platzhalter und Bedingungen bleiben Tags. So wird `<gt/>=` zu `>=`, `<lt/>=` zu `<=` und `<gt/><gt/>` zu `>>`. Das betrifft auch Methodencode in zielabhängigen Kommentarblöcken, weil der gesamte Definitionstext durch i18x läuft. Im bereits erzeugten JavaScript oder C# stehen normale Operatoren.
+
+```javascript
+// Original template line:
+if(_changeType<gt/>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+// After template expansion:
+if(_changeType>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+```
+
+Original und gewünschte i18x-Anbindung werden getrennt: Die gelesene Murmelvorlage enthält englische Bezeichnungen ohne Kontext-Tag; OxydModels.cs sammelt Modelltexte separat über i18n.GetText. Für die gewünschte i18x-Anbindung bleiben en-US-Texte mit Kontext erhalten und werden erst im Übersetzungsdurchlauf übersetzt. Das folgende Beispiel ergänzt ausschließlich diese Kontextmetadaten zum originalen Namen. `<lt/>` und `<gt/>` schützen den Kontext-Tag während der Modellgenerierung. Es gibt keine Sprachkarten in den Varianten.
+
+```javascript
+// Integration addition: preserve context for a SECOND i18x pass.
+// First pass: model parameters; en-US source is retained.
+const source = 'NG <colorName/> Player Marble<lt/>context="Oxyd model display name"/<gt/>';
+const phrase = source.i18xTrans({colorName:"Red"}, "en-US");
+// NG Red Player Marble<context="Oxyd model display name"/>
+const registered = phrase.i18xRegister();
+const label = registered.i18xTrans({}, "en-US");
+// NG Red Player Marble
+// Feed generated phrases to the translation extraction/catalog workflow.
+// A scanner of literal source strings alone cannot discover every generated phrase.
+```
+
+#### Kombination mit gulp-mu-build-filter und microJS2CS
+
+Die originale MoveRoll-Methode enthält `/*#double*/`, einen UCS-Block und C#-Syntax innerhalb dieses Kommentarblocks. Nach der Modellgenerierung kann der Zielzweig ausgewählt werden. Typmetadaten dürfen nicht vor dem Konverter entfernt werden. gulp-mu-build-filter 2.0.8 entfernt den UCS-Block für WJS und erhält ihn für UCS mit `####C####`-Präfixen. Diese Ausgabe ist noch kein kompilierbares C# und kann nicht unverändert als JavaScript-Funktion importiert werden.
+
+```javascript
+MoveRoll:function(){
+	var /*#double*/f;
+	//console.log("MoveRoll mass "+this.mass);
+	this.force.AddMulV2D(this.controlForce,this.controlInfluence);
+	this.force.DivScalar(this.mass);
+	this.acceleration.AddVec(this.force);
+	this.acceleration.AddVec(OxydObject.ngBaseGravity);
+	this.velocity.AddVec(this.acceleration);
+	f=Math.min(Math.max(this.friction*this.floorFriction,0.0),1.0);
+	this.velocity.MulScalar(f);
+	this.velocity.SetToLimit(this.speedLimit);
+	this.oldPos.SetToVec(this.pos);
+	this.pos.AddPosVec(this.velocity,OxydObject.LANDSCAPE);
+	/*@ONLY_ALL_OF:UCS
+		this.Roll(this.velocity,this.shape2D.halfSize,this.drawLayer2D<gt/>OxydActorLists.DRAWLAYER_ONFLOOR||(OxydObject.LANDSCAPE.floors[(int)this.pos.x|0,(int)this.pos.y|0].groupSet&OxydGroupSets.FLOOR_GROUP_SPACE)!=0);
+	//@END*/
+	this.acceleration.Reset();
+	this.force.Reset();
+},
+```
+
+Zusätzlich entfernt remove in Version 2.0.8 die Typmarker wie `/*#double*/`. Die annotierte, expandierte Quelle muss deshalb separat für microJS2CS erhalten bleiben; die Filterausgabe allein genügt nicht.
+
+```javascript
+import Filter from 'gulp-mu-build-filter';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('build/examples/generation/NGPlayerMarbleRedActor.model.js.txt', 'utf8');
+const wjs = Filter({text: source, mode: 'remove', unityvariants: ['WJS']});
+const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
+// WJS excludes the UCS-only Roll call.
+// UCS includes it with ####C####; downstream adaptation is still required.
+```
+
+Die unten gezeigte ConvertMethod-Übergabe verwendet die unveränderten, erzeugten Originalmethoden. microJS2CS 0.1.0 meldet derzeit für OnConfig und OnIntoLife `UNSUPPORTED_SHARED_BODY`. Der Konverter ist noch in Arbeit: Die Beispiele werden deshalb nicht vereinfacht. Die benötigten Erweiterungen und Original-Prüffälle sind in docs/integrations/microjs2cs-follow-up.md festgehalten. Ein erfolgreicher C#-Build wird noch nicht behauptet.
+
+```javascript
+import { ConvertMethod } from 'gulp-mu-js2cs';
+import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
+
+// Methods are defined, not invoked. No game globals are evaluated here.
+for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
+  try {
+    console.log(ConvertMethod(name, method));
+  } catch (error) {
+    console.log(name, error.code);
+  }
+}
+// microJS2CS 0.1.0:
+// OnConfig UNSUPPORTED_SHARED_BODY
+// OnIntoLife UNSUPPORTED_SHARED_BODY
+```
+
+#### Referenzlauf und Ergebnisse
+
+Die vollständigen Originaldateien und die ursprüngliche i18x-Implementierung bleiben in den lokalen Referenzprojekten. Das folgende Skript liest sie und schreibt 17 vollständige Modellquellen nach build/examples/generation/*.model.js.txt. Es führt keine Spielmethoden aus. Die Hilfsfunktion liest die einfachen Köpfe dieser beiden Vorlagen ohne eval; sie ist keine allgemeine µVary-API. verify-originals.mjs prüft zusätzlich Namen, Methoden, Escapes, i18x, Filter und den aktuellen Konverterbefund.
+
+```javascript
+export function ExpandTemplate(_source, _translate) {
+  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
+  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
+  // These two original headers contain only records of strings/numbers/booleans.
+  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
+  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
+  const models = JSON.parse(header.trim());
+  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
+    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
+  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
+    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
+    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
+    return [idName, _translate(template, context)];
+  }));
+}
+```
+
+```powershell
+$env:OXYD_ROOT = 'C:/Projects/Oxyd'
+$env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+node examples/generation/generate.mjs
+node examples/generation/verify-originals.mjs
+```
+
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Entwicklung
 
@@ -68,7 +474,210 @@ Un framework universel pour la gestion déclarative de variantes, la transformat
 
 Fondations uniquement : les bibliothèques et le résolveur de variantes ne sont pas encore implémentés. JavaScript/TypeScript, C#, PHP et C++ partageront une spécification et des tests de conformité. Les jeux servent de cas de référence ; le cœur reste indépendant du moteur.
 
-Le paquet npm prévu est `gulp-mu-vary` et la CLI est `muvary`. Rien n’est publié ; la licence reste à décider. Le cœur doit fonctionner dans le navigateur sans Gulp ni Node.js.
+Le paquet npm est `gulp-mu-vary` et la CLI est `muvary`. Licence MIT. Le cœur doit fonctionner dans le navigateur sans Gulp ni Node.js.
+
+### Exemples originaux : en-tête et définition dynamique
+
+L’en-tête déclare les modèles nommés et leurs paramètres ; après `//#TEMPLATE:` vient la définition commune. i18x la développe pour chaque modèle avec idName et IDNAME, méthodes comprises. Les extraits ci-dessous proviennent des originaux ; le script traite les fichiers complets.
+
+#### Billes : huit modèles
+
+Le nom est composé dans la définition, sans displayName dans l’en-tête. Les paramètres restent no, colorName et dscpColorName.
+
+```javascript
+{
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+}
+//#TEMPLATE:
+```
+
+```text
+// Separate original lines; not a standalone JavaScript object.
+ngPlayerMarble<colorName/>Mass:{
+this.SetLiveConfig(this.<idName/>_OnConfig);
+displayName:"NG <colorName/> Player Marble",
+shortDscr:'A <dscpColorName/> player marble.'
+```
+
+Méthode OnConfig originale complète, puis résultat pour Red : masse de l’inventaire et effet des pointes conservés.
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarbleRedFriction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarbleRedFriction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarbleRedCollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarbleRedElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+Le résultat utilise ngPlayerMarbleRedMass (1000.0, double, gr), NGPlayerMarbleRedActor_OnConfig, COLOR_RED, « NG Red Player Marble » et « A red player marble. ».
+
+#### Dalles métalliques
+
+Neuf modèles originaux ; ici displayName appartient bien à l’en-tête. L’orthographe HalfHorizonal est conservée.
+
+```javascript
+{
+	NGMetalPlatesRandomFloor:{displayName:"NG Metal Plates Random Floor",random:true,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloorVirtual",editTileOffset:1},
+	NGMetalPlatesFullFloor:{displayName:"NG Metal Plates Full Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloors",editTileOffset:0},
+	NGMetalPlatesQuarterFloor:{displayName:"NG Metal Plates Quarter Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:1,editTileSeries:"NGMetalPlatesFloors",editTileOffset:1},
+	NGMetalPlatesQuarterHalfEastFloor:{displayName:"NG Metal Plates Quarter Half East Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:2,editTileSeries:"NGMetalPlatesFloors",editTileOffset:2},
+	NGMetalPlatesQuarterHalfNorthFloor:{displayName:"NG Metal Plates Quarter Half North Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:3,editTileSeries:"NGMetalPlatesFloors",editTileOffset:3},
+	NGMetalPlatesQuarterHalfWestFloor:{displayName:"NG Metal Plates Quarter Half West Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:4,editTileSeries:"NGMetalPlatesFloors",editTileOffset:4},
+	NGMetalPlatesQuarterHalfSouthFloor:{displayName:"NG Metal Plates Quarter Half South Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:5,editTileSeries:"NGMetalPlatesFloors",editTileOffset:5},
+	NGMetalPlatesHalfVerticalFloor:{displayName:"NG Metal Plates Half Vertical Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:6,editTileSeries:"NGMetalPlatesFloors",editTileOffset:6},
+	NGMetalPlatesHalfHorizonalFloor:{displayName:"NG Metal Plates Half Horizonal Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:7,editTileSeries:"NGMetalPlatesFloors",editTileOffset:7},
+}
+//#TEMPLATE:
+```
+
+```javascript
+OnIntoLife:function()/*#bool*/{
+	this.ngMaterial=OxydObject.NG_MATERIAL_METAL;
+	this.floorFriction=1.0-(OxydObject.ngMetalPlatesFriction/100.0);
+	this.SetLiveConfig(this.NGMetalPlatesFloorModel_OnConfig,OxydObject.OXOBJID_NGMETALPLATESFLOORMODEL);
+	this.OnIntoDeath=this.NGMetalPlatesFloorModel_OnIntoDeath;
+	this.OnActorOver=this.NGBaseModel_NormalFloorActorOver;
+	this.SetDisplayModel(OxydObject.tiles_<tileSeries/>+<random if="true">this.RandomInt(0,7)</random><random if="false"><tileOffset/></random>);
+	return false;
+},
+```
+
+Random produit tiles_NGMetalPlatesFloors+this.RandomInt(0,7), Quarter produit tiles_NGMetalPlatesFloors+1. Le tirage a lieu à l’exécution de OnIntoLife ; configuration, frottement et événements sont conservés.
+
+#### i18x et opérateurs
+
+Dans le texte du modèle, `<gt/>=` devient >=, `<lt/>=` devient <= et `<gt/><gt/>` devient >>. Les vrais délimiteurs des balises restent intacts, y compris dans les blocs conditionnels de code.
+
+```javascript
+// Original template line:
+if(_changeType<gt/>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+// After template expansion:
+if(_changeType>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+```
+
+L’original contient des textes anglais sans balise de contexte ; Oxyd utilise aussi i18n.GetText. L’intégration demandée ajoute uniquement le contexte au nom anglais. Les balises de caractères préservent ce contexte jusqu’à la traduction i18x suivante, sans dictionnaires de langues dans les variantes.
+
+```javascript
+// Integration addition: preserve context for a SECOND i18x pass.
+// First pass: model parameters; en-US source is retained.
+const source = 'NG <colorName/> Player Marble<lt/>context="Oxyd model display name"/<gt/>';
+const phrase = source.i18xTrans({colorName:"Red"}, "en-US");
+// NG Red Player Marble<context="Oxyd model display name"/>
+const registered = phrase.i18xRegister();
+const label = registered.i18xTrans({}, "en-US");
+// NG Red Player Marble
+// Feed generated phrases to the translation extraction/catalog workflow.
+// A scanner of literal source strings alone cannot discover every generated phrase.
+```
+
+#### Combinaison avec build-filter et microJS2CS
+
+MoveRoll conserve ses annotations de types et son bloc UCS original. Le filtre 2.0.8 supprime ce bloc pour WJS et le conserve pour UCS avec des préfixes ####C#### : ce n’est pas encore du C# compilable.
+
+```javascript
+MoveRoll:function(){
+	var /*#double*/f;
+	//console.log("MoveRoll mass "+this.mass);
+	this.force.AddMulV2D(this.controlForce,this.controlInfluence);
+	this.force.DivScalar(this.mass);
+	this.acceleration.AddVec(this.force);
+	this.acceleration.AddVec(OxydObject.ngBaseGravity);
+	this.velocity.AddVec(this.acceleration);
+	f=Math.min(Math.max(this.friction*this.floorFriction,0.0),1.0);
+	this.velocity.MulScalar(f);
+	this.velocity.SetToLimit(this.speedLimit);
+	this.oldPos.SetToVec(this.pos);
+	this.pos.AddPosVec(this.velocity,OxydObject.LANDSCAPE);
+	/*@ONLY_ALL_OF:UCS
+		this.Roll(this.velocity,this.shape2D.halfSize,this.drawLayer2D<gt/>OxydActorLists.DRAWLAYER_ONFLOOR||(OxydObject.LANDSCAPE.floors[(int)this.pos.x|0,(int)this.pos.y|0].groupSet&OxydGroupSets.FLOOR_GROUP_SPACE)!=0);
+	//@END*/
+	this.acceleration.Reset();
+	this.force.Reset();
+},
+```
+
+Le mode remove de la version 2.0.8 supprime aussi les annotations comme `/*#double*/`. Conservez séparément la source développée avec ses types pour microJS2CS.
+
+```javascript
+import Filter from 'gulp-mu-build-filter';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('build/examples/generation/NGPlayerMarbleRedActor.model.js.txt', 'utf8');
+const wjs = Filter({text: source, mode: 'remove', unityvariants: ['WJS']});
+const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
+// WJS excludes the UCS-only Roll call.
+// UCS includes it with ####C####; downstream adaptation is still required.
+```
+
+microJS2CS 0.1.0 refuse actuellement OnConfig et OnIntoLife avec UNSUPPORTED_SHARED_BODY. Le convertisseur est inachevé ; les extensions nécessaires sont consignées dans docs/integrations/microjs2cs-follow-up.md, sans simplifier les originaux.
+
+```javascript
+import { ConvertMethod } from 'gulp-mu-js2cs';
+import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
+
+// Methods are defined, not invoked. No game globals are evaluated here.
+for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
+  try {
+    console.log(ConvertMethod(name, method));
+  } catch (error) {
+    console.log(name, error.code);
+  }
+}
+// microJS2CS 0.1.0:
+// OnConfig UNSUPPORTED_SHARED_BODY
+// OnIntoLife UNSUPPORTED_SHARED_BODY
+```
+
+#### Exécution de référence
+
+Les sources locales originales restent externes. Le script produit 17 modèles complets sans exécuter leurs méthodes. verify-originals.mjs vérifie les noms, méthodes, échappements, i18x, filtre et résultat du convertisseur. Ce n’est pas une API µVary publiée.
+
+```javascript
+export function ExpandTemplate(_source, _translate) {
+  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
+  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
+  // These two original headers contain only records of strings/numbers/booleans.
+  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
+  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
+  const models = JSON.parse(header.trim());
+  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
+    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
+  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
+    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
+    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
+    return [idName, _translate(template, context)];
+  }));
+}
+```
+
+```powershell
+$env:OXYD_ROOT = 'C:/Projects/Oxyd'
+$env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+node examples/generation/generate.mjs
+node examples/generation/verify-originals.mjs
+```
+
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Développement
 
@@ -95,7 +704,210 @@ Un framework universal para la gestión declarativa de variantes, la transformac
 
 Solo la base del proyecto: las bibliotecas y el resolvedor de variantes todavía no están implementados. JavaScript/TypeScript, C#, PHP y C++ compartirán una especificación y pruebas de conformidad. Los juegos son un caso de referencia; el núcleo es independiente del motor.
 
-El paquete npm previsto es `gulp-mu-vary` y la CLI es `muvary`. No hay publicaciones; la licencia está pendiente. El núcleo deberá funcionar en navegadores sin Gulp ni Node.js.
+El paquete npm es `gulp-mu-vary` y la CLI es `muvary`. Licencia MIT. El núcleo deberá funcionar en navegadores sin Gulp ni Node.js.
+
+### Ejemplos originales: cabecera y definición dinámica
+
+La cabecera declara los modelos y sus parámetros; tras `//#TEMPLATE:` aparece la definición común. i18x la expande para cada modelo con idName e IDNAME, incluidos sus métodos. Son extractos identificados; el script procesa los archivos originales completos.
+
+#### Canicas: ocho modelos
+
+El nombre se compone en la definición. La cabecera conserva no, colorName y dscpColorName, sin displayName.
+
+```javascript
+{
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+}
+//#TEMPLATE:
+```
+
+```text
+// Separate original lines; not a standalone JavaScript object.
+ngPlayerMarble<colorName/>Mass:{
+this.SetLiveConfig(this.<idName/>_OnConfig);
+displayName:"NG <colorName/> Player Marble",
+shortDscr:'A <dscpColorName/> player marble.'
+```
+
+Método OnConfig original completo y resultado para Red, conservando la masa del inventario y los efectos de las púas.
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarbleRedFriction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarbleRedFriction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarbleRedCollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarbleRedElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+El resultado usa ngPlayerMarbleRedMass (1000.0, double, gr), NGPlayerMarbleRedActor_OnConfig, COLOR_RED, «NG Red Player Marble» y «A red player marble.».
+
+#### Placas metálicas
+
+Nueve modelos originales; aquí displayName sí está en la cabecera. Se conserva la grafía HalfHorizonal.
+
+```javascript
+{
+	NGMetalPlatesRandomFloor:{displayName:"NG Metal Plates Random Floor",random:true,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloorVirtual",editTileOffset:1},
+	NGMetalPlatesFullFloor:{displayName:"NG Metal Plates Full Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloors",editTileOffset:0},
+	NGMetalPlatesQuarterFloor:{displayName:"NG Metal Plates Quarter Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:1,editTileSeries:"NGMetalPlatesFloors",editTileOffset:1},
+	NGMetalPlatesQuarterHalfEastFloor:{displayName:"NG Metal Plates Quarter Half East Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:2,editTileSeries:"NGMetalPlatesFloors",editTileOffset:2},
+	NGMetalPlatesQuarterHalfNorthFloor:{displayName:"NG Metal Plates Quarter Half North Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:3,editTileSeries:"NGMetalPlatesFloors",editTileOffset:3},
+	NGMetalPlatesQuarterHalfWestFloor:{displayName:"NG Metal Plates Quarter Half West Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:4,editTileSeries:"NGMetalPlatesFloors",editTileOffset:4},
+	NGMetalPlatesQuarterHalfSouthFloor:{displayName:"NG Metal Plates Quarter Half South Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:5,editTileSeries:"NGMetalPlatesFloors",editTileOffset:5},
+	NGMetalPlatesHalfVerticalFloor:{displayName:"NG Metal Plates Half Vertical Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:6,editTileSeries:"NGMetalPlatesFloors",editTileOffset:6},
+	NGMetalPlatesHalfHorizonalFloor:{displayName:"NG Metal Plates Half Horizonal Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:7,editTileSeries:"NGMetalPlatesFloors",editTileOffset:7},
+}
+//#TEMPLATE:
+```
+
+```javascript
+OnIntoLife:function()/*#bool*/{
+	this.ngMaterial=OxydObject.NG_MATERIAL_METAL;
+	this.floorFriction=1.0-(OxydObject.ngMetalPlatesFriction/100.0);
+	this.SetLiveConfig(this.NGMetalPlatesFloorModel_OnConfig,OxydObject.OXOBJID_NGMETALPLATESFLOORMODEL);
+	this.OnIntoDeath=this.NGMetalPlatesFloorModel_OnIntoDeath;
+	this.OnActorOver=this.NGBaseModel_NormalFloorActorOver;
+	this.SetDisplayModel(OxydObject.tiles_<tileSeries/>+<random if="true">this.RandomInt(0,7)</random><random if="false"><tileOffset/></random>);
+	return false;
+},
+```
+
+Random genera tiles_NGMetalPlatesFloors+this.RandomInt(0,7); Quarter genera tiles_NGMetalPlatesFloors+1. El azar se aplica al ejecutar OnIntoLife; se conservan fricción, configuración y eventos.
+
+#### i18x y operadores
+
+En la plantilla, `<gt/>=` produce >=, `<lt/>=` produce <= y `<gt/><gt/>` produce >>. Los delimitadores de etiquetas reales se mantienen, incluso dentro de bloques de código condicionales.
+
+```javascript
+// Original template line:
+if(_changeType<gt/>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+// After template expansion:
+if(_changeType>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+```
+
+El original contiene textos ingleses sin contexto; Oxyd también usa i18n.GetText. La integración solicitada añade únicamente el contexto al nombre inglés. Los escapes lo conservan para la posterior traducción i18x, sin mapas de idiomas por variante.
+
+```javascript
+// Integration addition: preserve context for a SECOND i18x pass.
+// First pass: model parameters; en-US source is retained.
+const source = 'NG <colorName/> Player Marble<lt/>context="Oxyd model display name"/<gt/>';
+const phrase = source.i18xTrans({colorName:"Red"}, "en-US");
+// NG Red Player Marble<context="Oxyd model display name"/>
+const registered = phrase.i18xRegister();
+const label = registered.i18xTrans({}, "en-US");
+// NG Red Player Marble
+// Feed generated phrases to the translation extraction/catalog workflow.
+// A scanner of literal source strings alone cannot discover every generated phrase.
+```
+
+#### Combinación con build-filter y microJS2CS
+
+MoveRoll conserva sus tipos y el bloque UCS original. El filtro 2.0.8 elimina ese bloque para WJS y lo conserva para UCS con prefijos ####C####; todavía no es C# compilable.
+
+```javascript
+MoveRoll:function(){
+	var /*#double*/f;
+	//console.log("MoveRoll mass "+this.mass);
+	this.force.AddMulV2D(this.controlForce,this.controlInfluence);
+	this.force.DivScalar(this.mass);
+	this.acceleration.AddVec(this.force);
+	this.acceleration.AddVec(OxydObject.ngBaseGravity);
+	this.velocity.AddVec(this.acceleration);
+	f=Math.min(Math.max(this.friction*this.floorFriction,0.0),1.0);
+	this.velocity.MulScalar(f);
+	this.velocity.SetToLimit(this.speedLimit);
+	this.oldPos.SetToVec(this.pos);
+	this.pos.AddPosVec(this.velocity,OxydObject.LANDSCAPE);
+	/*@ONLY_ALL_OF:UCS
+		this.Roll(this.velocity,this.shape2D.halfSize,this.drawLayer2D<gt/>OxydActorLists.DRAWLAYER_ONFLOOR||(OxydObject.LANDSCAPE.floors[(int)this.pos.x|0,(int)this.pos.y|0].groupSet&OxydGroupSets.FLOOR_GROUP_SPACE)!=0);
+	//@END*/
+	this.acceleration.Reset();
+	this.force.Reset();
+},
+```
+
+El modo remove de la versión 2.0.8 también elimina anotaciones como `/*#double*/`. Conserve por separado la fuente expandida con sus tipos para microJS2CS.
+
+```javascript
+import Filter from 'gulp-mu-build-filter';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('build/examples/generation/NGPlayerMarbleRedActor.model.js.txt', 'utf8');
+const wjs = Filter({text: source, mode: 'remove', unityvariants: ['WJS']});
+const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
+// WJS excludes the UCS-only Roll call.
+// UCS includes it with ####C####; downstream adaptation is still required.
+```
+
+microJS2CS 0.1.0 rechaza OnConfig y OnIntoLife con UNSUPPORTED_SHARED_BODY. El convertidor sigue en desarrollo; los cambios pendientes figuran en docs/integrations/microjs2cs-follow-up.md. No se simplifican los originales.
+
+```javascript
+import { ConvertMethod } from 'gulp-mu-js2cs';
+import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
+
+// Methods are defined, not invoked. No game globals are evaluated here.
+for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
+  try {
+    console.log(ConvertMethod(name, method));
+  } catch (error) {
+    console.log(name, error.code);
+  }
+}
+// microJS2CS 0.1.0:
+// OnConfig UNSUPPORTED_SHARED_BODY
+// OnIntoLife UNSUPPORTED_SHARED_BODY
+```
+
+#### Ejecución de referencia
+
+El script lee las fuentes originales locales externas y genera 17 modelos completos sin ejecutar sus métodos. verify-originals.mjs comprueba nombres, métodos, escapes, i18x, filtro y resultado del convertidor. No es una API pública de µVary.
+
+```javascript
+export function ExpandTemplate(_source, _translate) {
+  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
+  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
+  // These two original headers contain only records of strings/numbers/booleans.
+  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
+  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
+  const models = JSON.parse(header.trim());
+  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
+    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
+  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
+    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
+    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
+    return [idName, _translate(template, context)];
+  }));
+}
+```
+
+```powershell
+$env:OXYD_ROOT = 'C:/Projects/Oxyd'
+$env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+node examples/generation/generate.mjs
+node examples/generation/verify-originals.mjs
+```
+
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Desarrollo
 
@@ -122,7 +934,210 @@ La fuente alemana del manual está en `dev/docs/handbook/de-DE.src.docx`. Las fu
 
 Создана только основа проекта: библиотеки и механизм разрешения вариантов ещё не реализованы. JavaScript/TypeScript, C#, PHP и C++ будут использовать общую спецификацию и тесты соответствия. Игры служат примером применения; ядро не зависит от движка.
 
-Планируемый пакет npm — `gulp-mu-vary`, CLI — `muvary`. Публикаций нет; лицензия пока не выбрана. Ядро должно работать в браузере без Gulp и Node.js.
+Пакет npm — `gulp-mu-vary`, CLI — `muvary`. Лицензия MIT. Ядро должно работать в браузере без Gulp и Node.js.
+
+### Оригинальные примеры: заголовок и динамическое определение
+
+Заголовок задаёт именованные модели и параметры; после `//#TEMPLATE:` следует общее определение. i18x разворачивает его для каждой модели с idName и IDNAME, включая методы. Ниже приведены фрагменты оригиналов; скрипт обрабатывает полные исходные файлы.
+
+#### Шары: восемь моделей
+
+Имя составляется в определении. В заголовке остаются no, colorName и dscpColorName, без displayName.
+
+```javascript
+{
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+}
+//#TEMPLATE:
+```
+
+```text
+// Separate original lines; not a standalone JavaScript object.
+ngPlayerMarble<colorName/>Mass:{
+this.SetLiveConfig(this.<idName/>_OnConfig);
+displayName:"NG <colorName/> Player Marble",
+shortDscr:'A <dscpColorName/> player marble.'
+```
+
+Полный оригинальный метод OnConfig и результат для Red сохраняют массу инвентаря и влияние шипов.
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarbleRedFriction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarbleRedFriction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarbleRedCollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarbleRedElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+Результат содержит ngPlayerMarbleRedMass (1000.0, double, gr), NGPlayerMarbleRedActor_OnConfig, COLOR_RED, «NG Red Player Marble» и «A red player marble.».
+
+#### Металлические плиты
+
+Девять оригинальных моделей; здесь displayName действительно находится в заголовке. Написание HalfHorizonal сохранено.
+
+```javascript
+{
+	NGMetalPlatesRandomFloor:{displayName:"NG Metal Plates Random Floor",random:true,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloorVirtual",editTileOffset:1},
+	NGMetalPlatesFullFloor:{displayName:"NG Metal Plates Full Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloors",editTileOffset:0},
+	NGMetalPlatesQuarterFloor:{displayName:"NG Metal Plates Quarter Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:1,editTileSeries:"NGMetalPlatesFloors",editTileOffset:1},
+	NGMetalPlatesQuarterHalfEastFloor:{displayName:"NG Metal Plates Quarter Half East Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:2,editTileSeries:"NGMetalPlatesFloors",editTileOffset:2},
+	NGMetalPlatesQuarterHalfNorthFloor:{displayName:"NG Metal Plates Quarter Half North Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:3,editTileSeries:"NGMetalPlatesFloors",editTileOffset:3},
+	NGMetalPlatesQuarterHalfWestFloor:{displayName:"NG Metal Plates Quarter Half West Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:4,editTileSeries:"NGMetalPlatesFloors",editTileOffset:4},
+	NGMetalPlatesQuarterHalfSouthFloor:{displayName:"NG Metal Plates Quarter Half South Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:5,editTileSeries:"NGMetalPlatesFloors",editTileOffset:5},
+	NGMetalPlatesHalfVerticalFloor:{displayName:"NG Metal Plates Half Vertical Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:6,editTileSeries:"NGMetalPlatesFloors",editTileOffset:6},
+	NGMetalPlatesHalfHorizonalFloor:{displayName:"NG Metal Plates Half Horizonal Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:7,editTileSeries:"NGMetalPlatesFloors",editTileOffset:7},
+}
+//#TEMPLATE:
+```
+
+```javascript
+OnIntoLife:function()/*#bool*/{
+	this.ngMaterial=OxydObject.NG_MATERIAL_METAL;
+	this.floorFriction=1.0-(OxydObject.ngMetalPlatesFriction/100.0);
+	this.SetLiveConfig(this.NGMetalPlatesFloorModel_OnConfig,OxydObject.OXOBJID_NGMETALPLATESFLOORMODEL);
+	this.OnIntoDeath=this.NGMetalPlatesFloorModel_OnIntoDeath;
+	this.OnActorOver=this.NGBaseModel_NormalFloorActorOver;
+	this.SetDisplayModel(OxydObject.tiles_<tileSeries/>+<random if="true">this.RandomInt(0,7)</random><random if="false"><tileOffset/></random>);
+	return false;
+},
+```
+
+Random даёт tiles_NGMetalPlatesFloors+this.RandomInt(0,7), Quarter — tiles_NGMetalPlatesFloors+1. Случайный выбор выполняется при вызове OnIntoLife; трение, конфигурация и обработчики сохраняются.
+
+#### i18x и операторы
+
+В шаблоне `<gt/>=` превращается в >=, `<lt/>=` — в <=, `<gt/><gt/>` — в >>. Разделители настоящих тегов сохраняются, в том числе внутри условных блоков кода.
+
+```javascript
+// Original template line:
+if(_changeType<gt/>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+// After template expansion:
+if(_changeType>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+```
+
+Оригинал содержит английские тексты без контекста; Oxyd также использует i18n.GetText. Требуемая интеграция добавляет только контекст к английскому имени. Экранирование сохраняет его до последующего перевода i18x; словарей языков в вариантах нет.
+
+```javascript
+// Integration addition: preserve context for a SECOND i18x pass.
+// First pass: model parameters; en-US source is retained.
+const source = 'NG <colorName/> Player Marble<lt/>context="Oxyd model display name"/<gt/>';
+const phrase = source.i18xTrans({colorName:"Red"}, "en-US");
+// NG Red Player Marble<context="Oxyd model display name"/>
+const registered = phrase.i18xRegister();
+const label = registered.i18xTrans({}, "en-US");
+// NG Red Player Marble
+// Feed generated phrases to the translation extraction/catalog workflow.
+// A scanner of literal source strings alone cannot discover every generated phrase.
+```
+
+#### Сочетание build-filter и microJS2CS
+
+MoveRoll сохраняет аннотации типов и исходный блок UCS. Фильтр 2.0.8 удаляет блок для WJS и сохраняет для UCS с префиксами ####C####; это ещё не компилируемый C#.
+
+```javascript
+MoveRoll:function(){
+	var /*#double*/f;
+	//console.log("MoveRoll mass "+this.mass);
+	this.force.AddMulV2D(this.controlForce,this.controlInfluence);
+	this.force.DivScalar(this.mass);
+	this.acceleration.AddVec(this.force);
+	this.acceleration.AddVec(OxydObject.ngBaseGravity);
+	this.velocity.AddVec(this.acceleration);
+	f=Math.min(Math.max(this.friction*this.floorFriction,0.0),1.0);
+	this.velocity.MulScalar(f);
+	this.velocity.SetToLimit(this.speedLimit);
+	this.oldPos.SetToVec(this.pos);
+	this.pos.AddPosVec(this.velocity,OxydObject.LANDSCAPE);
+	/*@ONLY_ALL_OF:UCS
+		this.Roll(this.velocity,this.shape2D.halfSize,this.drawLayer2D<gt/>OxydActorLists.DRAWLAYER_ONFLOOR||(OxydObject.LANDSCAPE.floors[(int)this.pos.x|0,(int)this.pos.y|0].groupSet&OxydGroupSets.FLOOR_GROUP_SPACE)!=0);
+	//@END*/
+	this.acceleration.Reset();
+	this.force.Reset();
+},
+```
+
+Режим remove версии 2.0.8 также удаляет аннотации вроде `/*#double*/`. Для microJS2CS необходимо отдельно сохранить развёрнутый исходник с типами.
+
+```javascript
+import Filter from 'gulp-mu-build-filter';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('build/examples/generation/NGPlayerMarbleRedActor.model.js.txt', 'utf8');
+const wjs = Filter({text: source, mode: 'remove', unityvariants: ['WJS']});
+const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
+// WJS excludes the UCS-only Roll call.
+// UCS includes it with ####C####; downstream adaptation is still required.
+```
+
+microJS2CS 0.1.0 пока отклоняет OnConfig и OnIntoLife с UNSUPPORTED_SHARED_BODY. Конвертер не завершён; необходимые доработки записаны в docs/integrations/microjs2cs-follow-up.md. Оригинальные методы не упрощаются.
+
+```javascript
+import { ConvertMethod } from 'gulp-mu-js2cs';
+import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
+
+// Methods are defined, not invoked. No game globals are evaluated here.
+for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
+  try {
+    console.log(ConvertMethod(name, method));
+  } catch (error) {
+    console.log(name, error.code);
+  }
+}
+// microJS2CS 0.1.0:
+// OnConfig UNSUPPORTED_SHARED_BODY
+// OnIntoLife UNSUPPORTED_SHARED_BODY
+```
+
+#### Проверка оригиналов
+
+Скрипт читает внешние локальные оригиналы и создаёт 17 полных моделей, не вызывая игровые методы. verify-originals.mjs проверяет имена, методы, экранирование, i18x, фильтр и результат конвертера. Это не публичный API µVary.
+
+```javascript
+export function ExpandTemplate(_source, _translate) {
+  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
+  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
+  // These two original headers contain only records of strings/numbers/booleans.
+  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
+  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
+  const models = JSON.parse(header.trim());
+  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
+    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
+  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
+    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
+    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
+    return [idName, _translate(template, context)];
+  }));
+}
+```
+
+```powershell
+$env:OXYD_ROOT = 'C:/Projects/Oxyd'
+$env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+node examples/generation/generate.mjs
+node examples/generation/verify-originals.mjs
+```
+
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Разработка
 
@@ -149,7 +1164,210 @@ npm run tasks
 
 現在はプロジェクトの基盤のみで、ライブラリとバリアント解決器は未実装です。JavaScript/TypeScript、C#、PHP、C++ で仕様と適合性テストを共有します。ゲームは参照用途であり、コアはエンジンに依存しません。
 
-予定する npm パッケージ名は `gulp-mu-vary`、CLI は `muvary` です。未公開で、ライセンスも未決定です。コアは Gulp や Node.js を使わずブラウザーで動作する予定です。
+npm パッケージ名は `gulp-mu-vary`、CLI は `muvary` です。MIT ライセンスです。コアは Gulp や Node.js を使わずブラウザーで動作する予定です。
+
+### 原典の例：モデルのヘッダーと動的定義
+
+ヘッダーで名前付きモデルとパラメーターを定義し、`//#TEMPLATE:` の後に共通の動的定義を置きます。i18x は各モデルに idName と IDNAME を加え、メソッドも含めて展開します。以下は原典の抜粋です。スクリプトは元ファイル全体を処理します。
+
+#### ビー玉：8モデル
+
+表示名は定義側で組み立てます。ヘッダーのフィールドは no、colorName、dscpColorName で、displayName はありません。
+
+```javascript
+{
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+}
+//#TEMPLATE:
+```
+
+```text
+// Separate original lines; not a standalone JavaScript object.
+ngPlayerMarble<colorName/>Mass:{
+this.SetLiveConfig(this.<idName/>_OnConfig);
+displayName:"NG <colorName/> Player Marble",
+shortDscr:'A <dscpColorName/> player marble.'
+```
+
+元の OnConfig メソッド全体と Red の展開結果です。所持品の質量やスパイクの効果も残しています。
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarbleRedFriction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarbleRedFriction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarbleRedCollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarbleRedElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+結果は ngPlayerMarbleRedMass（1000.0、double、gr）、NGPlayerMarbleRedActor_OnConfig、COLOR_RED、NG Red Player Marble、A red player marble. となります。
+
+#### 金属床板
+
+元の9モデルです。この例では displayName がヘッダーに存在します。HalfHorizonal の元の綴りも保持します。
+
+```javascript
+{
+	NGMetalPlatesRandomFloor:{displayName:"NG Metal Plates Random Floor",random:true,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloorVirtual",editTileOffset:1},
+	NGMetalPlatesFullFloor:{displayName:"NG Metal Plates Full Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloors",editTileOffset:0},
+	NGMetalPlatesQuarterFloor:{displayName:"NG Metal Plates Quarter Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:1,editTileSeries:"NGMetalPlatesFloors",editTileOffset:1},
+	NGMetalPlatesQuarterHalfEastFloor:{displayName:"NG Metal Plates Quarter Half East Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:2,editTileSeries:"NGMetalPlatesFloors",editTileOffset:2},
+	NGMetalPlatesQuarterHalfNorthFloor:{displayName:"NG Metal Plates Quarter Half North Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:3,editTileSeries:"NGMetalPlatesFloors",editTileOffset:3},
+	NGMetalPlatesQuarterHalfWestFloor:{displayName:"NG Metal Plates Quarter Half West Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:4,editTileSeries:"NGMetalPlatesFloors",editTileOffset:4},
+	NGMetalPlatesQuarterHalfSouthFloor:{displayName:"NG Metal Plates Quarter Half South Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:5,editTileSeries:"NGMetalPlatesFloors",editTileOffset:5},
+	NGMetalPlatesHalfVerticalFloor:{displayName:"NG Metal Plates Half Vertical Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:6,editTileSeries:"NGMetalPlatesFloors",editTileOffset:6},
+	NGMetalPlatesHalfHorizonalFloor:{displayName:"NG Metal Plates Half Horizonal Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:7,editTileSeries:"NGMetalPlatesFloors",editTileOffset:7},
+}
+//#TEMPLATE:
+```
+
+```javascript
+OnIntoLife:function()/*#bool*/{
+	this.ngMaterial=OxydObject.NG_MATERIAL_METAL;
+	this.floorFriction=1.0-(OxydObject.ngMetalPlatesFriction/100.0);
+	this.SetLiveConfig(this.NGMetalPlatesFloorModel_OnConfig,OxydObject.OXOBJID_NGMETALPLATESFLOORMODEL);
+	this.OnIntoDeath=this.NGMetalPlatesFloorModel_OnIntoDeath;
+	this.OnActorOver=this.NGBaseModel_NormalFloorActorOver;
+	this.SetDisplayModel(OxydObject.tiles_<tileSeries/>+<random if="true">this.RandomInt(0,7)</random><random if="false"><tileOffset/></random>);
+	return false;
+},
+```
+
+Random は tiles_NGMetalPlatesFloors+this.RandomInt(0,7)、Quarter は tiles_NGMetalPlatesFloors+1 になります。乱数を選ぶのは OnIntoLife 実行時です。摩擦、設定、イベントも保持します。
+
+#### i18x と演算子
+
+テンプレート内では `<gt/>=` が >=、`<lt/>=` が <=、`<gt/><gt/>` が >> になります。本物のタグの区切り文字は変更しません。条件付きコードブロック内にも適用されます。
+
+```javascript
+// Original template line:
+if(_changeType<gt/>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+// After template expansion:
+if(_changeType>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+```
+
+元の英語ラベルにはコンテキストタグがなく、Oxyd は i18n.GetText も使用します。指定された統合例では英語名にコンテキストだけを追加し、文字タグで次の i18x 翻訳段階まで保持します。モデル別の言語マップは使いません。
+
+```javascript
+// Integration addition: preserve context for a SECOND i18x pass.
+// First pass: model parameters; en-US source is retained.
+const source = 'NG <colorName/> Player Marble<lt/>context="Oxyd model display name"/<gt/>';
+const phrase = source.i18xTrans({colorName:"Red"}, "en-US");
+// NG Red Player Marble<context="Oxyd model display name"/>
+const registered = phrase.i18xRegister();
+const label = registered.i18xTrans({}, "en-US");
+// NG Red Player Marble
+// Feed generated phrases to the translation extraction/catalog workflow.
+// A scanner of literal source strings alone cannot discover every generated phrase.
+```
+
+#### build-filter と microJS2CS の組み合わせ
+
+MoveRoll の型注釈と元の UCS ブロックを保持します。フィルター2.0.8は WJS ではブロックを除去し、UCS では ####C#### 接頭辞付きで残します。この出力はまだコンパイル可能な C# ではありません。
+
+```javascript
+MoveRoll:function(){
+	var /*#double*/f;
+	//console.log("MoveRoll mass "+this.mass);
+	this.force.AddMulV2D(this.controlForce,this.controlInfluence);
+	this.force.DivScalar(this.mass);
+	this.acceleration.AddVec(this.force);
+	this.acceleration.AddVec(OxydObject.ngBaseGravity);
+	this.velocity.AddVec(this.acceleration);
+	f=Math.min(Math.max(this.friction*this.floorFriction,0.0),1.0);
+	this.velocity.MulScalar(f);
+	this.velocity.SetToLimit(this.speedLimit);
+	this.oldPos.SetToVec(this.pos);
+	this.pos.AddPosVec(this.velocity,OxydObject.LANDSCAPE);
+	/*@ONLY_ALL_OF:UCS
+		this.Roll(this.velocity,this.shape2D.halfSize,this.drawLayer2D<gt/>OxydActorLists.DRAWLAYER_ONFLOOR||(OxydObject.LANDSCAPE.floors[(int)this.pos.x|0,(int)this.pos.y|0].groupSet&OxydGroupSets.FLOOR_GROUP_SPACE)!=0);
+	//@END*/
+	this.acceleration.Reset();
+	this.force.Reset();
+},
+```
+
+バージョン2.0.8の remove モードは `/*#double*/` などの型注釈も除去します。microJS2CS 用には型注釈を含む展開済みソースを別途保持してください。
+
+```javascript
+import Filter from 'gulp-mu-build-filter';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('build/examples/generation/NGPlayerMarbleRedActor.model.js.txt', 'utf8');
+const wjs = Filter({text: source, mode: 'remove', unityvariants: ['WJS']});
+const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
+// WJS excludes the UCS-only Roll call.
+// UCS includes it with ####C####; downstream adaptation is still required.
+```
+
+microJS2CS 0.1.0 は現時点で OnConfig と OnIntoLife を UNSUPPORTED_SHARED_BODY で拒否します。コンバーターは開発中です。必要な対応は docs/integrations/microjs2cs-follow-up.md に記録し、原典を簡略化しません。
+
+```javascript
+import { ConvertMethod } from 'gulp-mu-js2cs';
+import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
+
+// Methods are defined, not invoked. No game globals are evaluated here.
+for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
+  try {
+    console.log(ConvertMethod(name, method));
+  } catch (error) {
+    console.log(name, error.code);
+  }
+}
+// microJS2CS 0.1.0:
+// OnConfig UNSUPPORTED_SHARED_BODY
+// OnIntoLife UNSUPPORTED_SHARED_BODY
+```
+
+#### 原典での実行
+
+外部のローカル原典を読み、ゲームメソッドを実行せずに完全な17モデルを生成します。verify-originals.mjs で名前、メソッド、エスケープ、i18x、フィルター、変換結果を検証します。公開 µVary API ではありません。
+
+```javascript
+export function ExpandTemplate(_source, _translate) {
+  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
+  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
+  // These two original headers contain only records of strings/numbers/booleans.
+  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
+  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
+  const models = JSON.parse(header.trim());
+  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
+    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
+  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
+    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
+    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
+    return [idName, _translate(template, context)];
+  }));
+}
+```
+
+```powershell
+$env:OXYD_ROOT = 'C:/Projects/Oxyd'
+$env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+node examples/generation/generate.mjs
+node examples/generation/verify-originals.mjs
+```
+
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### 開発
 
@@ -176,7 +1394,210 @@ npm run tasks
 
 현재 프로젝트 기반만 준비되었으며 라이브러리와 변형 해석기는 아직 구현되지 않았습니다. JavaScript/TypeScript, C#, PHP, C++는 공통 명세와 적합성 테스트를 사용하게 됩니다. 게임은 참조 사례이며 코어는 엔진에 의존하지 않습니다.
 
-예정된 npm 패키지는 `gulp-mu-vary`, CLI는 `muvary`입니다. 아직 배포되지 않았고 라이선스도 미정입니다. 코어는 Gulp나 Node.js 없이 브라우저에서 동작하도록 설계할 예정입니다.
+npm 패키지는 `gulp-mu-vary`, CLI는 `muvary`입니다. MIT 라이선스를 적용합니다. 코어는 Gulp나 Node.js 없이 브라우저에서 동작하도록 설계할 예정입니다.
+
+### 원본 예제: 모델 헤더와 동적 정의
+
+헤더에서 모델 이름과 매개변수를 정의하고 `//#TEMPLATE:` 뒤에 공통 동적 정의를 둡니다. i18x는 모델마다 idName과 IDNAME을 추가하여 메서드까지 확장합니다. 아래는 원본 발췌이며 스크립트는 원본 파일 전체를 처리합니다.
+
+#### 구슬: 모델 8개
+
+표시 이름은 정의에서 조합합니다. 헤더에는 no, colorName, dscpColorName만 있으며 displayName은 없습니다.
+
+```javascript
+{
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+}
+//#TEMPLATE:
+```
+
+```text
+// Separate original lines; not a standalone JavaScript object.
+ngPlayerMarble<colorName/>Mass:{
+this.SetLiveConfig(this.<idName/>_OnConfig);
+displayName:"NG <colorName/> Player Marble",
+shortDscr:'A <dscpColorName/> player marble.'
+```
+
+원본 OnConfig 전체와 Red의 결과입니다. 인벤토리 질량과 스파이크 효과를 유지합니다.
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarbleRedFriction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarbleRedFriction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarbleRedCollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarbleRedElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+결과는 ngPlayerMarbleRedMass(1000.0, double, gr), NGPlayerMarbleRedActor_OnConfig, COLOR_RED, NG Red Player Marble, A red player marble.입니다.
+
+#### 금속 바닥판
+
+원본 모델은 9개입니다. 여기서는 displayName이 헤더에 있습니다. 원본 철자 HalfHorizonal도 유지합니다.
+
+```javascript
+{
+	NGMetalPlatesRandomFloor:{displayName:"NG Metal Plates Random Floor",random:true,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloorVirtual",editTileOffset:1},
+	NGMetalPlatesFullFloor:{displayName:"NG Metal Plates Full Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloors",editTileOffset:0},
+	NGMetalPlatesQuarterFloor:{displayName:"NG Metal Plates Quarter Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:1,editTileSeries:"NGMetalPlatesFloors",editTileOffset:1},
+	NGMetalPlatesQuarterHalfEastFloor:{displayName:"NG Metal Plates Quarter Half East Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:2,editTileSeries:"NGMetalPlatesFloors",editTileOffset:2},
+	NGMetalPlatesQuarterHalfNorthFloor:{displayName:"NG Metal Plates Quarter Half North Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:3,editTileSeries:"NGMetalPlatesFloors",editTileOffset:3},
+	NGMetalPlatesQuarterHalfWestFloor:{displayName:"NG Metal Plates Quarter Half West Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:4,editTileSeries:"NGMetalPlatesFloors",editTileOffset:4},
+	NGMetalPlatesQuarterHalfSouthFloor:{displayName:"NG Metal Plates Quarter Half South Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:5,editTileSeries:"NGMetalPlatesFloors",editTileOffset:5},
+	NGMetalPlatesHalfVerticalFloor:{displayName:"NG Metal Plates Half Vertical Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:6,editTileSeries:"NGMetalPlatesFloors",editTileOffset:6},
+	NGMetalPlatesHalfHorizonalFloor:{displayName:"NG Metal Plates Half Horizonal Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:7,editTileSeries:"NGMetalPlatesFloors",editTileOffset:7},
+}
+//#TEMPLATE:
+```
+
+```javascript
+OnIntoLife:function()/*#bool*/{
+	this.ngMaterial=OxydObject.NG_MATERIAL_METAL;
+	this.floorFriction=1.0-(OxydObject.ngMetalPlatesFriction/100.0);
+	this.SetLiveConfig(this.NGMetalPlatesFloorModel_OnConfig,OxydObject.OXOBJID_NGMETALPLATESFLOORMODEL);
+	this.OnIntoDeath=this.NGMetalPlatesFloorModel_OnIntoDeath;
+	this.OnActorOver=this.NGBaseModel_NormalFloorActorOver;
+	this.SetDisplayModel(OxydObject.tiles_<tileSeries/>+<random if="true">this.RandomInt(0,7)</random><random if="false"><tileOffset/></random>);
+	return false;
+},
+```
+
+Random은 tiles_NGMetalPlatesFloors+this.RandomInt(0,7), Quarter는 tiles_NGMetalPlatesFloors+1을 생성합니다. 난수 선택은 OnIntoLife 실행 시 이루어지며 마찰, 설정, 이벤트도 유지합니다.
+
+#### i18x와 연산자
+
+템플릿에서 `<gt/>=`는 >=, `<lt/>=`는 <=, `<gt/><gt/>`는 >>가 됩니다. 실제 태그 구분자는 그대로 유지합니다. 대상별 코드 주석 블록에도 같은 규칙이 적용됩니다.
+
+```javascript
+// Original template line:
+if(_changeType<gt/>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+// After template expansion:
+if(_changeType>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+```
+
+원본 영어 이름에는 컨텍스트 태그가 없으며 Oxyd는 i18n.GetText도 사용합니다. 요청된 통합은 영어 이름에 컨텍스트만 추가합니다. 문자 태그로 다음 i18x 번역 단계까지 보존하며 모델별 언어 맵은 만들지 않습니다.
+
+```javascript
+// Integration addition: preserve context for a SECOND i18x pass.
+// First pass: model parameters; en-US source is retained.
+const source = 'NG <colorName/> Player Marble<lt/>context="Oxyd model display name"/<gt/>';
+const phrase = source.i18xTrans({colorName:"Red"}, "en-US");
+// NG Red Player Marble<context="Oxyd model display name"/>
+const registered = phrase.i18xRegister();
+const label = registered.i18xTrans({}, "en-US");
+// NG Red Player Marble
+// Feed generated phrases to the translation extraction/catalog workflow.
+// A scanner of literal source strings alone cannot discover every generated phrase.
+```
+
+#### build-filter와 microJS2CS 조합
+
+MoveRoll의 형식 주석과 원본 UCS 블록을 유지합니다. 필터 2.0.8은 WJS에서 블록을 제거하고 UCS에서는 ####C#### 접두사와 함께 남깁니다. 아직 컴파일 가능한 C#이 아닙니다.
+
+```javascript
+MoveRoll:function(){
+	var /*#double*/f;
+	//console.log("MoveRoll mass "+this.mass);
+	this.force.AddMulV2D(this.controlForce,this.controlInfluence);
+	this.force.DivScalar(this.mass);
+	this.acceleration.AddVec(this.force);
+	this.acceleration.AddVec(OxydObject.ngBaseGravity);
+	this.velocity.AddVec(this.acceleration);
+	f=Math.min(Math.max(this.friction*this.floorFriction,0.0),1.0);
+	this.velocity.MulScalar(f);
+	this.velocity.SetToLimit(this.speedLimit);
+	this.oldPos.SetToVec(this.pos);
+	this.pos.AddPosVec(this.velocity,OxydObject.LANDSCAPE);
+	/*@ONLY_ALL_OF:UCS
+		this.Roll(this.velocity,this.shape2D.halfSize,this.drawLayer2D<gt/>OxydActorLists.DRAWLAYER_ONFLOOR||(OxydObject.LANDSCAPE.floors[(int)this.pos.x|0,(int)this.pos.y|0].groupSet&OxydGroupSets.FLOOR_GROUP_SPACE)!=0);
+	//@END*/
+	this.acceleration.Reset();
+	this.force.Reset();
+},
+```
+
+2.0.8의 remove 모드는 `/*#double*/` 같은 형식 주석도 제거합니다. microJS2CS용으로 형식 주석이 있는 확장 소스를 별도로 보존해야 합니다.
+
+```javascript
+import Filter from 'gulp-mu-build-filter';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('build/examples/generation/NGPlayerMarbleRedActor.model.js.txt', 'utf8');
+const wjs = Filter({text: source, mode: 'remove', unityvariants: ['WJS']});
+const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
+// WJS excludes the UCS-only Roll call.
+// UCS includes it with ####C####; downstream adaptation is still required.
+```
+
+microJS2CS 0.1.0은 현재 OnConfig와 OnIntoLife를 UNSUPPORTED_SHARED_BODY로 거부합니다. 변환기는 개발 중이며 필요한 후속 작업은 docs/integrations/microjs2cs-follow-up.md에 기록합니다. 원본 메서드는 단순화하지 않습니다.
+
+```javascript
+import { ConvertMethod } from 'gulp-mu-js2cs';
+import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
+
+// Methods are defined, not invoked. No game globals are evaluated here.
+for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
+  try {
+    console.log(ConvertMethod(name, method));
+  } catch (error) {
+    console.log(name, error.code);
+  }
+}
+// microJS2CS 0.1.0:
+// OnConfig UNSUPPORTED_SHARED_BODY
+// OnIntoLife UNSUPPORTED_SHARED_BODY
+```
+
+#### 원본 검증 실행
+
+외부 로컬 원본을 읽어 게임 메서드를 실행하지 않고 완전한 모델 17개를 생성합니다. verify-originals.mjs는 이름, 메서드, 이스케이프, i18x, 필터와 변환 결과를 검증합니다. 공개 µVary API가 아닙니다.
+
+```javascript
+export function ExpandTemplate(_source, _translate) {
+  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
+  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
+  // These two original headers contain only records of strings/numbers/booleans.
+  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
+  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
+  const models = JSON.parse(header.trim());
+  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
+    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
+  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
+    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
+    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
+    return [idName, _translate(template, context)];
+  }));
+}
+```
+
+```powershell
+$env:OXYD_ROOT = 'C:/Projects/Oxyd'
+$env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+node examples/generation/generate.mjs
+node examples/generation/verify-originals.mjs
+```
+
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### 개발
 
@@ -203,7 +1624,210 @@ npm run tasks
 
 目前仅完成项目基础：尚未实现库和变体解析器。JavaScript/TypeScript、C#、PHP 和 C++ 将共享规范和一致性测试。游戏是参考应用场景，核心不依赖任何游戏引擎。
 
-计划中的 npm 包名为 `gulp-mu-vary`，命令行工具为 `muvary`。尚未发布，许可证待定。核心计划支持在浏览器中运行，无需 Gulp 或 Node.js。
+npm 包名为 `gulp-mu-vary`，命令行工具为 `muvary`。采用 MIT 许可证。核心计划支持在浏览器中运行，无需 Gulp 或 Node.js。
+
+### 原始示例：模型头部与动态定义
+
+头部定义具名模型及其参数；`//#TEMPLATE:` 之后是共享动态定义。导入器为每个模型补充 idName 和 IDNAME，再由 i18x 展开，包括方法。以下明确为原文摘录；脚本处理完整原始文件。
+
+#### 弹珠：八个模型
+
+显示名称在定义中组合。头部保留 no、colorName 和 dscpColorName，不含 displayName。
+
+```javascript
+{
+	NGPlayerMarbleBlackActor:{no:0,colorName:"Black",dscpColorName:"black"},
+	NGPlayerMarbleWhiteActor:{no:1,colorName:"White",dscpColorName:"white"},
+	NGPlayerMarbleRedActor:{no:2,colorName:"Red",dscpColorName:"red"},
+	NGPlayerMarbleGreenActor:{no:3,colorName:"Green",dscpColorName:"green"},
+	NGPlayerMarbleBlueActor:{no:4,colorName:"Blue",dscpColorName:"blue"},
+	NGPlayerMarbleYellowActor:{no:5,colorName:"Yellow",dscpColorName:"yellow"},
+	NGPlayerMarbleMagentaActor:{no:6,colorName:"Magenta",dscpColorName:"magenta"},
+	NGPlayerMarbleCyanActor:{no:7,colorName:"Cyan",dscpColorName:"cyan"}
+}
+//#TEMPLATE:
+```
+
+```text
+// Separate original lines; not a standalone JavaScript object.
+ngPlayerMarble<colorName/>Mass:{
+this.SetLiveConfig(this.<idName/>_OnConfig);
+displayName:"NG <colorName/> Player Marble",
+shortDscr:'A <dscpColorName/> player marble.'
+```
+
+这是完整原始 OnConfig 方法及 Red 的展开结果，保留了物品栏质量和尖刺的影响。
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarble<colorName/>Mass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarble<colorName/>Friction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarble<colorName/>Friction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarble<colorName/>CollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarble<colorName/>ElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+```javascript
+OnConfig:function(){
+	this.mass=OxydObject.ngPlayerMarbleRedMass+this.GetTotalInventoryMass();
+	//this.floorFriction=1.0-OxydObject.ngPlayerMarbleRedFriction/100.0;
+	this.floorFriction=1.0-(OxydObject.ngPlayerMarbleRedFriction+this.NoOfInventoryItemsOfModelId(OxydObject.OXOBJID_NGSPIKETHING)*OxydObject.ngSpikeFrictionReduce)/100.0;
+	this.collisionDamp=1.0-OxydObject.ngPlayerMarbleRedCollisionDamp/100.0;;
+	this.SetElectrostaticLoad(OxydObject.ngPlayerMarbleRedElectrostaticStartLoad/MOTIONFRAMERATE);
+},
+```
+
+结果包含 ngPlayerMarbleRedMass（1000.0、double、gr）、NGPlayerMarbleRedActor_OnConfig、COLOR_RED、NG Red Player Marble 和 A red player marble.。
+
+#### 金属地板
+
+原始头部共有九个模型；这里确实包含 displayName。保留原始拼写 HalfHorizonal。
+
+```javascript
+{
+	NGMetalPlatesRandomFloor:{displayName:"NG Metal Plates Random Floor",random:true,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloorVirtual",editTileOffset:1},
+	NGMetalPlatesFullFloor:{displayName:"NG Metal Plates Full Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:0,editTileSeries:"NGMetalPlatesFloors",editTileOffset:0},
+	NGMetalPlatesQuarterFloor:{displayName:"NG Metal Plates Quarter Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:1,editTileSeries:"NGMetalPlatesFloors",editTileOffset:1},
+	NGMetalPlatesQuarterHalfEastFloor:{displayName:"NG Metal Plates Quarter Half East Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:2,editTileSeries:"NGMetalPlatesFloors",editTileOffset:2},
+	NGMetalPlatesQuarterHalfNorthFloor:{displayName:"NG Metal Plates Quarter Half North Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:3,editTileSeries:"NGMetalPlatesFloors",editTileOffset:3},
+	NGMetalPlatesQuarterHalfWestFloor:{displayName:"NG Metal Plates Quarter Half West Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:4,editTileSeries:"NGMetalPlatesFloors",editTileOffset:4},
+	NGMetalPlatesQuarterHalfSouthFloor:{displayName:"NG Metal Plates Quarter Half South Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:5,editTileSeries:"NGMetalPlatesFloors",editTileOffset:5},
+	NGMetalPlatesHalfVerticalFloor:{displayName:"NG Metal Plates Half Vertical Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:6,editTileSeries:"NGMetalPlatesFloors",editTileOffset:6},
+	NGMetalPlatesHalfHorizonalFloor:{displayName:"NG Metal Plates Half Horizonal Floor",random:false,tileSeries:"NGMetalPlatesFloors",tileOffset:7,editTileSeries:"NGMetalPlatesFloors",editTileOffset:7},
+}
+//#TEMPLATE:
+```
+
+```javascript
+OnIntoLife:function()/*#bool*/{
+	this.ngMaterial=OxydObject.NG_MATERIAL_METAL;
+	this.floorFriction=1.0-(OxydObject.ngMetalPlatesFriction/100.0);
+	this.SetLiveConfig(this.NGMetalPlatesFloorModel_OnConfig,OxydObject.OXOBJID_NGMETALPLATESFLOORMODEL);
+	this.OnIntoDeath=this.NGMetalPlatesFloorModel_OnIntoDeath;
+	this.OnActorOver=this.NGBaseModel_NormalFloorActorOver;
+	this.SetDisplayModel(OxydObject.tiles_<tileSeries/>+<random if="true">this.RandomInt(0,7)</random><random if="false"><tileOffset/></random>);
+	return false;
+},
+```
+
+Random 生成 tiles_NGMetalPlatesFloors+this.RandomInt(0,7)，Quarter 生成 tiles_NGMetalPlatesFloors+1。随机选择发生于 OnIntoLife 执行时；材质、摩擦、配置和事件均保留。
+
+#### i18x 与运算符
+
+模板中的 `<gt/>=` 变成 >=，`<lt/>=` 变成 <=，`<gt/><gt/>` 变成 >>。真正的标签分隔符不变，目标平台条件代码注释块也遵循此规则。
+
+```javascript
+// Original template line:
+if(_changeType<gt/>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+// After template expansion:
+if(_changeType>=OxydInventories.CHANGETYPE_REMOVE_AND_PLACE)this.SetEffect(OxydObject.NG_EFFECT_LAYDOWN);
+```
+
+原始英文名称没有上下文标签；Oxyd 还使用 i18n.GetText。按要求增加的 i18x 集成只给英文名称补充上下文，用字符标签保留到后续翻译阶段，不在变体中放语言映射。
+
+```javascript
+// Integration addition: preserve context for a SECOND i18x pass.
+// First pass: model parameters; en-US source is retained.
+const source = 'NG <colorName/> Player Marble<lt/>context="Oxyd model display name"/<gt/>';
+const phrase = source.i18xTrans({colorName:"Red"}, "en-US");
+// NG Red Player Marble<context="Oxyd model display name"/>
+const registered = phrase.i18xRegister();
+const label = registered.i18xTrans({}, "en-US");
+// NG Red Player Marble
+// Feed generated phrases to the translation extraction/catalog workflow.
+// A scanner of literal source strings alone cannot discover every generated phrase.
+```
+
+#### 结合 build-filter 与 microJS2CS
+
+保留 MoveRoll 的类型注释和原始 UCS 块。过滤器 2.0.8 在 WJS 下移除该块，在 UCS 下保留并添加 ####C#### 前缀；此输出尚不是可编译的 C#。
+
+```javascript
+MoveRoll:function(){
+	var /*#double*/f;
+	//console.log("MoveRoll mass "+this.mass);
+	this.force.AddMulV2D(this.controlForce,this.controlInfluence);
+	this.force.DivScalar(this.mass);
+	this.acceleration.AddVec(this.force);
+	this.acceleration.AddVec(OxydObject.ngBaseGravity);
+	this.velocity.AddVec(this.acceleration);
+	f=Math.min(Math.max(this.friction*this.floorFriction,0.0),1.0);
+	this.velocity.MulScalar(f);
+	this.velocity.SetToLimit(this.speedLimit);
+	this.oldPos.SetToVec(this.pos);
+	this.pos.AddPosVec(this.velocity,OxydObject.LANDSCAPE);
+	/*@ONLY_ALL_OF:UCS
+		this.Roll(this.velocity,this.shape2D.halfSize,this.drawLayer2D<gt/>OxydActorLists.DRAWLAYER_ONFLOOR||(OxydObject.LANDSCAPE.floors[(int)this.pos.x|0,(int)this.pos.y|0].groupSet&OxydGroupSets.FLOOR_GROUP_SPACE)!=0);
+	//@END*/
+	this.acceleration.Reset();
+	this.force.Reset();
+},
+```
+
+2.0.8 的 remove 模式还会删除 `/*#double*/` 等类型注释，因此必须为 microJS2CS 单独保留带注释的展开源码。
+
+```javascript
+import Filter from 'gulp-mu-build-filter';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('build/examples/generation/NGPlayerMarbleRedActor.model.js.txt', 'utf8');
+const wjs = Filter({text: source, mode: 'remove', unityvariants: ['WJS']});
+const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
+// WJS excludes the UCS-only Roll call.
+// UCS includes it with ####C####; downstream adaptation is still required.
+```
+
+microJS2CS 0.1.0 目前对 OnConfig 和 OnIntoLife 返回 UNSUPPORTED_SHARED_BODY。转换器尚未完成；所需后续工作记录在 docs/integrations/microjs2cs-follow-up.md，不简化原始方法。
+
+```javascript
+import { ConvertMethod } from 'gulp-mu-js2cs';
+import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
+
+// Methods are defined, not invoked. No game globals are evaluated here.
+for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
+  try {
+    console.log(ConvertMethod(name, method));
+  } catch (error) {
+    console.log(name, error.code);
+  }
+}
+// microJS2CS 0.1.0:
+// OnConfig UNSUPPORTED_SHARED_BODY
+// OnIntoLife UNSUPPORTED_SHARED_BODY
+```
+
+#### 运行原始示例
+
+脚本读取外部本地原始文件，生成完整的17个模型而不执行游戏方法。verify-originals.mjs 检查名称、方法、转义、i18x、过滤器及转换结果。这不是已发布的 µVary API。
+
+```javascript
+export function ExpandTemplate(_source, _translate) {
+  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
+  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
+  // These two original headers contain only records of strings/numbers/booleans.
+  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
+  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
+  const models = JSON.parse(header.trim());
+  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
+    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
+  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
+    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
+    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
+    return [idName, _translate(template, context)];
+  }));
+}
+```
+
+```powershell
+$env:OXYD_ROOT = 'C:/Projects/Oxyd'
+$env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+node examples/generation/generate.mjs
+node examples/generation/verify-originals.mjs
+```
+
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### 开发
 

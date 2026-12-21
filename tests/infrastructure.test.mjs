@@ -84,7 +84,7 @@ test('NAS tasks belong to maintenance and npm publication remains blocked', asyn
   assert.equal(tasks.BackupPreview.µGroup, tasks.Versions.µGroup);
   assert.equal(tasks.BackupToNas.µGroup, tasks.Versions.µGroup);
   assert.equal(tasks.GitCommit.µParameters, undefined);
-  await assert.rejects(tasks.NpmPublish(), /pending|stehen aus/);
+  await assert.rejects(tasks.NpmPublish(), /pending|stehen (noch )?aus/);
 });
 
 test('commit prepares before staging and uses release notes without context markup', async () => {
@@ -98,4 +98,35 @@ test('commit prepares before staging and uses release notes without context mark
   await assert.rejects(CommitPrepared(message, async () => { throw new Error('failed checks'); }, args => blocked.push(args)), /failed checks/);
   assert.deepEqual(blocked, []);
   assert.throws(() => ReleaseMessage({ releases: [] }), /Invalid/);
+});
+
+test('original MoveRoll filtering exposes type loss and the UCS boundary', async () => {
+  const { default: Filter } = await import('gulp-mu-build-filter');
+  const source = await readFile(new URL('../examples/generation/marble-MoveRoll.js.txt', import.meta.url), 'utf8');
+  const wjs = Filter({ text: source, mode: 'remove', unityvariants: ['WJS'] });
+  const ucs = Filter({ text: source, mode: 'remove', unityvariants: ['UCS'] });
+  assert.ok(source.includes('/*#double*/'));
+  assert.ok(!wjs.includes('/*#double*/'));
+  assert.ok(!ucs.includes('/*#double*/'));
+  assert.ok(!wjs.includes('this.Roll('));
+  assert.ok(ucs.includes('this.Roll('));
+  assert.ok(ucs.includes('####C####'));
+});
+
+test('original model headers retain named parameters and method source without evaluation', async () => {
+  const { ExpandTemplate } = await import('../examples/generation/generate.mjs');
+  const header = await readFile(new URL('../examples/generation/marbles-header.js.txt', import.meta.url), 'utf8');
+  const method = await readFile(new URL('../examples/generation/marble-OnConfig.js.txt', import.meta.url), 'utf8');
+  const contexts = [];
+  const expanded = ExpandTemplate(header + '\n//#TEMPLATE:\n' + method, (text, context) => {
+    contexts.push(context);
+    assert.ok(text.includes('GetTotalInventoryMass()'));
+    assert.ok(text.includes('ngPlayerMarble<colorName/>Mass'));
+    return text;
+  });
+  assert.equal(Object.keys(expanded).length, 8);
+  assert.deepEqual(contexts[2], { no: 2, colorName: 'Red', dscpColorName: 'red', idName: 'NGPlayerMarbleRedActor', IDNAME: 'NGPLAYERMARBLEREDACTOR' });
+  assert.ok(contexts.every(context => !Object.hasOwn(context, 'displayName')));
+  assert.throws(() => ExpandTemplate('{ Bad: { value: (() => { throw 1; })() } }\n//#TEMPLATE:\nx', () => ''), SyntaxError);
+  assert.throws(() => ExpandTemplate(header, () => ''), /separator/);
 });

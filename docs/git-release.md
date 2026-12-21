@@ -2,7 +2,7 @@
 
 GitStatus displays changes and remotes. GitCommit and GitCommitPush prepare outputs, then run git add --all from the project root. This includes new, changed, deleted and generated files unless ignored. Commit messages use the newest RELEASES.json version and info entries with i18x context tags removed; no input field is needed. GitCommitPush stops if commit fails. GitPush sends the current branch to origin and establishes its upstream without force. Running these tasks explicitly performs the named operation.
 
-NpmPreview runs npm pack --dry-run in implementations/javascript. NpmPublish targets that package only; current private status, absent runtime exports, unresolved licensing and prepublishOnly guard prevent publication. Completing a real release requires reviewed package metadata and the release gates. Adding these tasks does not execute them or authorize an agent to publish.
+NpmPreview runs npm pack --dry-run in implementations/javascript. NpmPublish targets that package only; current private status, absent runtime exports, incomplete implementation and prepublishOnly guard prevent publication. MIT is selected. Completing a real release requires reviewed package metadata and the release gates. Adding these tasks does not execute them or authorize an agent to publish.
 
 NAS tasks belong to Maintenance; there is no separate Backup group.
 

@@ -2,7 +2,7 @@
   "name": "microvary/microvary",
   "description": "Foundation only; vendor name and PHP baseline pending.",
   "type": "library",
-  "license": "proprietary",
+  "license": "MIT",
   "autoload": {
     "psr-4": {
       "MicroVary\\": "src/"

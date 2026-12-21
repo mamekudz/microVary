@@ -9,3 +9,7 @@ Layers: pure resolution core; optional schema validation adapter; host IO adapte
 Native ports are independent implementations, not generated translations. microJS2CS's limited annotated-method converter is a possible generator experiment, not evidence that the full resolver can be translated. Package and specification versions are separate. A manifest records supported spec versions and capabilities.
 
 Shared vectors live only in spec/conformance; tests/conformance contains runners, avoiding duplicate sources. docs/ai is private operational memory. Package directories contain their own manifests and future tests. No runtime dependency on neighboring local projects.
+
+## Template generation requirement from Oxyd
+
+Data merging alone does not capture the reference use case. Oxyd templates generate object keys, stable IDs, configuration names, resource references, localized display strings and conditional method source. µVary must evaluate a portable template/context contract as a first-class requirement, not just a late output-format adapter. A trusted host-language producer may compute context before portable processing; it must stay separate from untrusted JSON. examples/generation demonstrates the required transformations in executable JavaScript without claiming a public API or final syntax. Grammar, typed interpolation, key collision handling, conditional structures, escaping and cross-language equivalence need specification and vectors before a generic engine.

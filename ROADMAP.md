@@ -81,3 +81,9 @@ Dependencies: All preceding release gates and explicit authorization.
 Acceptance: Approved rights, complete docs, package audits, reproducible artifacts and separate publication approval.
 
 Open decisions: Registry names, distribution channels and support policy.
+
+## Revised Phase 0 acceptance
+
+Trace variant-table expansion and dynamic keys/names/references/conditional code from Oxyd, not only merge semantics. Review the colored-marble and floor-plate original template reproduction in examples/generation before fixing input syntax. Prototype templates and context production early; Phase 5 remains production generators and packaging, not the first consideration of template generation.
+
+Follow-up: implement the recorded [microJS2CS compatibility requirements](docs/integrations/microjs2cs-follow-up.md) later, without simplifying the original methods.

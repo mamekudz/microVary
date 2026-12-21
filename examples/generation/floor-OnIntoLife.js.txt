@@ -1,0 +1,9 @@
+OnIntoLife:function()/*#bool*/{
+	this.ngMaterial=OxydObject.NG_MATERIAL_METAL;
+	this.floorFriction=1.0-(OxydObject.ngMetalPlatesFriction/100.0);
+	this.SetLiveConfig(this.NGMetalPlatesFloorModel_OnConfig,OxydObject.OXOBJID_NGMETALPLATESFLOORMODEL);
+	this.OnIntoDeath=this.NGMetalPlatesFloorModel_OnIntoDeath;
+	this.OnActorOver=this.NGBaseModel_NormalFloorActorOver;
+	this.SetDisplayModel(OxydObject.tiles_<tileSeries/>+<random if="true">this.RandomInt(0,7)</random><random if="false"><tileOffset/></random>);
+	return false;
+},

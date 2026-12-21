@@ -9,3 +9,11 @@ Dashboard metadata: explicit project title, six task groups, display names and d
 Added Info/history and NAS preview/backup tasks. German DOCX handbook source, eight-language repository README and bilingual npm README now follow the requested documentation structure.
 
 Added Git status, commit, push and combined commit/push tasks plus npm preview/publish tasks. NAS tasks moved into Maintenance. Publication remains blocked by foundation package status.
+
+Selected MIT licensing for the project and all four package roots.
+
+Documented gulp-mu-build-filter integration with executable 2D/3D/VR and Gulp-stream examples, plus usage examples in all eight README languages.
+
+Added a µVary-focused cracking-floor example inspired by inspected Oxyd models, with draft definitions, explicit selections and fully resolved expected data.
+
+Replaced invented model examples with original named headers, complete method excerpts and full-template reproduction. Corrected all eight README editions, npm documentation and handbook; documented i18x escaping/translation stages and original WJS/UCS filtering. Recorded unfinished microJS2CS integration, type-marker loss in build-filter remove mode and actual UNSUPPORTED_SHARED_BODY results for later converter work.

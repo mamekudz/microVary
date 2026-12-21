@@ -87,5 +87,6 @@
   "<project/> V<version/><context=\"µDisplayName\"/>": "<project/> V<version/>",
   "Release history up to V<version/><context=\"µDisplayName\"/>": "Release history up to V<version/>",
   "Prepare outputs, stage all non-ignored changes and commit using RELEASES.json.<context=\"µDescription\"/>": "Prepare outputs, stage all non-ignored changes and commit using RELEASES.json.",
-  "Prepare, stage and commit using RELEASES.json, then push on success.<context=\"µDescription\"/>": "Prepare, stage and commit using RELEASES.json, then push on success."
+  "Prepare, stage and commit using RELEASES.json, then push on success.<context=\"µDescription\"/>": "Prepare, stage and commit using RELEASES.json, then push on success.",
+  "Publishing is blocked: the library implementation and package release are still pending.<context=\"task error\"/>": "Publishing is blocked: the library implementation and package release are still pending."
 }

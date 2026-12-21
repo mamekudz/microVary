@@ -1,0 +1,19 @@
+MoveRoll:function(){
+	var /*#double*/f;
+	//console.log("MoveRoll mass "+this.mass);
+	this.force.AddMulV2D(this.controlForce,this.controlInfluence);
+	this.force.DivScalar(this.mass);
+	this.acceleration.AddVec(this.force);
+	this.acceleration.AddVec(OxydObject.ngBaseGravity);
+	this.velocity.AddVec(this.acceleration);
+	f=Math.min(Math.max(this.friction*this.floorFriction,0.0),1.0);
+	this.velocity.MulScalar(f);
+	this.velocity.SetToLimit(this.speedLimit);
+	this.oldPos.SetToVec(this.pos);
+	this.pos.AddPosVec(this.velocity,OxydObject.LANDSCAPE);
+	/*@ONLY_ALL_OF:UCS
+		this.Roll(this.velocity,this.shape2D.halfSize,this.drawLayer2D<gt/>OxydActorLists.DRAWLAYER_ONFLOOR||(OxydObject.LANDSCAPE.floors[(int)this.pos.x|0,(int)this.pos.y|0].groupSet&OxydGroupSets.FLOOR_GROUP_SPACE)!=0);
+	//@END*/
+	this.acceleration.Reset();
+	this.force.Reset();
+},

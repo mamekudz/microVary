@@ -37,7 +37,7 @@ export async function Push() {
 }
 export function AssertPublishable(_manifest) {
   if (_manifest.private || !_manifest.license || _manifest.license === 'UNLICENSED' || !_manifest.exports) {
-    throw new Error('Publishing is blocked: implementation, license and package approval are pending.<context="task error"/>'.i18xTrans());
+    throw new Error('Publishing is blocked: the library implementation and package release are still pending.<context="task error"/>'.i18xTrans());
   }
 }
 export async function Npm(_publish = false) {
