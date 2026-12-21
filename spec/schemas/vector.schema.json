@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specVersion",
+    "vectors"
+  ],
+  "properties": {
+    "specVersion": {
+      "const": "0.1.0-draft.1"
+    },
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "operation",
+          "input",
+          "expected"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operation": {
+            "enum": [
+              "merge"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "required": [
+              "base",
+              "override"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "base": {},
+              "override": {}
+            }
+          },
+          "expected": {}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Changelog
+
+## Unreleased — 0.1.0 foundation
+
+Reference analysis, draft architecture/specification, package scaffolds and development infrastructure. No runtime library or public release.
+
+Dashboard metadata: explicit project title, six task groups, display names and descriptions for all 18 tasks, plus English/German catalogs and translation coverage checks.
+
+Added Info/history and NAS preview/backup tasks. German DOCX handbook source, eight-language repository README and bilingual npm README now follow the requested documentation structure.
+
+Added Git status, commit, push and combined commit/push tasks plus npm preview/publish tasks. NAS tasks moved into Maintenance. Publication remains blocked by foundation package status.

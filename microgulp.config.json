@@ -1,0 +1,12 @@
+{
+  "gulpfile": "gulpfile.mjs",
+  "project": {
+    "title": "µVary",
+    "description": "Define once. Generate everywhere."
+  },
+  "metadataWatchFiles": [
+    "package.json",
+    "RELEASES.json"
+  ],
+  "externalControl": true
+}

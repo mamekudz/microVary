@@ -1,0 +1,14 @@
+{
+  "name": "microvary/microvary",
+  "description": "Foundation only; vendor name and PHP baseline pending.",
+  "type": "library",
+  "license": "proprietary",
+  "autoload": {
+    "psr-4": {
+      "MicroVary\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "@php -r \"fwrite(STDERR, 'PHP implementation pending'); exit(1);\""
+  }
+}

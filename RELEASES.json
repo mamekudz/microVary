@@ -1,0 +1,14 @@
+{
+  "releases": [
+    {
+      "main": 0,
+      "minor": 1,
+      "revision": 0,
+      "date": "2026-12-21",
+      "beta": true,
+      "info": [
+        "Project foundation; not published<context=\"release info\"/>"
+      ]
+    }
+  ]
+}

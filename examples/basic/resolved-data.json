@@ -1,0 +1,10 @@
+{
+  "id": "sample-block",
+  "physics": {
+    "mass": 1,
+    "friction": 0.3
+  },
+  "presentation": {
+    "resource": "sample/block"
+  }
+}

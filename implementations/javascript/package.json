@@ -1,0 +1,16 @@
+{
+  "name": "gulp-mu-vary",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "description": "Declarative variant management and platform-independent code generation.",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node -e \"throw new Error('JavaScript implementation pending')\"",
+    "prepublishOnly": "node -e \"throw new Error('Publication is not authorized')\""
+  }
+}

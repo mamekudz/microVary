@@ -1,0 +1,23 @@
+{
+  "name": "microvary-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/infrastructure.test.mjs",
+    "check": "node scripts/check.mjs",
+    "tasks": "gulp --tasks",
+    "build": "gulp Build",
+    "conformance": "gulp Conformance",
+    "docs": "gulp Documentation"
+  },
+  "devDependencies": {
+    "gulp": "5.0.1",
+    "gulp-mu-gulp-api": "0.9.0",
+    "ajv": "8.20.0"
+  }
+}

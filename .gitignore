@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+.microgulp/
+*.tgz
+**/bin/
+**/obj/
+/vendor/
+.local/
+.env*
+AGENTS.md
+CLAUDE.md
+docs/ai/

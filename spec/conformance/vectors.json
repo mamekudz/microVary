@@ -1,0 +1,66 @@
+{
+  "specVersion": "0.1.0-draft.1",
+  "vectors": [
+    {
+      "id": "merge-null",
+      "operation": "merge",
+      "input": {
+        "base": {
+          "a": 1,
+          "b": 2
+        },
+        "override": {
+          "a": null
+        }
+      },
+      "expected": {
+        "a": null,
+        "b": 2
+      }
+    },
+    {
+      "id": "array-replace",
+      "operation": "merge",
+      "input": {
+        "base": {
+          "a": [
+            1,
+            2
+          ]
+        },
+        "override": {
+          "a": [
+            3
+          ]
+        }
+      },
+      "expected": {
+        "a": [
+          3
+        ]
+      }
+    },
+    {
+      "id": "nested-merge",
+      "operation": "merge",
+      "input": {
+        "base": {
+          "a": {
+            "x": 1
+          }
+        },
+        "override": {
+          "a": {
+            "y": 2
+          }
+        }
+      },
+      "expected": {
+        "a": {
+          "x": 1,
+          "y": 2
+        }
+      }
+    }
+  ]
+}
