@@ -1,6 +1,6 @@
 Un framework universal para la gestión declarativa de variantes, la transformación de datos estructurados y la generación de código independiente de la plataforma.
 
-Solo la base del proyecto: las bibliotecas y el resolvedor de variantes todavía no están implementados. JavaScript/TypeScript, C#, PHP y C++ compartirán una especificación y pruebas de conformidad. Los juegos son un caso de referencia; el núcleo es independiente del motor.
+La biblioteca JavaScript está implementada: modelos con nombre, definiciones dinámicas con métodos, adaptador Gulp, CLI y declaraciones TypeScript. El núcleo genera código fuente sin depender del motor. Los puertos C#, PHP y C++ y un resolvedor general de herencia/fusión quedan pendientes.
 
 El paquete npm es `gulp-mu-vary` y la CLI es `muvary`. Licencia MIT. El núcleo deberá funcionar en navegadores sin Gulp ni Node.js.
 
@@ -177,24 +177,15 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### Ejecución de referencia
 
-El script lee las fuentes originales locales externas y genera 17 modelos completos sin ejecutar sus métodos. verify-originals.mjs comprueba nombres, métodos, escapes, i18x, filtro y resultado del convertidor. No es una API pública de µVary.
+El script usa la función real Expand y produce 17 modelos completos. OXYD_ROOT indica los originales locales; el paquete no depende de Oxyd ni de i18x en ejecución. I18X_MODULE y JS2CS_MODULE solo se usan para la verificación adicional.
 
 ```javascript
-export function ExpandTemplate(_source, _translate) {
-  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
-  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
-  // These two original headers contain only records of strings/numbers/booleans.
-  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
-  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
-  const models = JSON.parse(header.trim());
-  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
-    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
-  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
-    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
-    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
-    return [idName, _translate(template, context)];
-  }));
-}
+import { Expand } from 'gulp-mu-vary/core';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('models/NGPlayerMarbleActors.ACT.modeltemplate.json', 'utf8');
+const models = Expand(source);
+console.log(models.NGPlayerMarbleRedActor);
 ```
 
 ```powershell
@@ -215,6 +206,7 @@ Instala Node.js 22 o posterior. Ejecuta en el repositorio:
 npm ci
 npm run check
 npm test
+npm run build
 npm run tasks
 ```
 
@@ -223,3 +215,5 @@ La información y el historial de versiones están disponibles en µGulp. La vis
 ### Documentación
 
 La fuente alemana del manual está en `dev/docs/handbook/de-DE.src.docx`. Las fuentes README están en `dev/docs/readme/`. `npm run docs` genera el README del repositorio en ocho idiomas y el de npm en alemán e inglés.
+
+[Package usage: English / Deutsch](https://github.com/mamekudz/microVary/blob/main/implementations/javascript/README.md) · [Template profile](https://github.com/mamekudz/microVary/blob/main/spec/template-v1.md)

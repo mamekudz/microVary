@@ -36,17 +36,25 @@ export async function Push() {
   Git(['push', '--set-upstream', 'origin', `HEAD:refs/heads/${branch}`]);
 }
 export function AssertPublishable(_manifest) {
-  if (_manifest.private || !_manifest.license || _manifest.license === 'UNLICENSED' || !_manifest.exports) {
-    throw new Error('Publishing is blocked: the library implementation and package release are still pending.<context="task error"/>'.i18xTrans());
+  if (_manifest.private || !_manifest.name || !_manifest.version || !_manifest.license || _manifest.license === 'UNLICENSED') {
+    throw new Error('Publishing requires a public package with a name, version and license.<context="task error"/>'.i18xTrans());
   }
+}
+export async function NpmPrepared(_publish, _manifest, _prepare, _run) {
+  if (_publish) AssertPublishable(_manifest);
+  const prepared = await _prepare();
+  if (!_publish) return _run('npm pack --ignore-scripts --dry-run');
+  if (!/^gulp-mu-vary-\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?\.tgz$/.test(prepared?.file || '')) throw new Error('Invalid prepared package filename.');
+  // Publish exactly the archive that passed preparation, even if dist changes later.
+  return _run(`npm publish "../../build/packages/${prepared.file}" --access public`);
 }
 export async function Npm(_publish = false) {
   const cwd = fileURLToPath(new URL('../implementations/javascript/', import.meta.url));
-  if (_publish) AssertPublishable(JSON.parse(readFileSync(new URL('../implementations/javascript/package.json', import.meta.url), 'utf8')));
-  await Prepare();
+  const manifest = JSON.parse(readFileSync(new URL('../implementations/javascript/package.json', import.meta.url), 'utf8'));
   // Fixed command text only; no user input is interpolated into the shell.
-  const command = _publish ? 'npm publish --access public' : 'npm pack --dry-run';
-  const result = spawnSync(command, { cwd, shell: true, stdio: 'inherit', windowsHide: true });
-  if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error('npm failed.');
+  return NpmPrepared(_publish, manifest, Prepare, command => {
+    const result = spawnSync(command, { cwd, shell: true, stdio: 'inherit', windowsHide: true });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error('npm failed.');
+  });
 }

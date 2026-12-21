@@ -1,6 +1,6 @@
 선언적 변형 관리, 구조화된 데이터 변환 및 플랫폼 독립적인 코드 생성을 위한 범용 프레임워크입니다.
 
-현재 프로젝트 기반만 준비되었으며 라이브러리와 변형 해석기는 아직 구현되지 않았습니다. JavaScript/TypeScript, C#, PHP, C++는 공통 명세와 적합성 테스트를 사용하게 됩니다. 게임은 참조 사례이며 코어는 엔진에 의존하지 않습니다.
+JavaScript 라이브러리가 구현되었습니다. 이름 있는 모델, 메서드를 포함한 동적 정의, Gulp 어댑터, CLI 및 TypeScript 선언을 제공합니다. 엔진에 독립적인 코어가 소스를 생성합니다. C#·PHP·C++ 포트와 일반적인 상속·병합 처리는 향후 작업입니다.
 
 npm 패키지는 `gulp-mu-vary`, CLI는 `muvary`입니다. MIT 라이선스를 적용합니다. 코어는 Gulp나 Node.js 없이 브라우저에서 동작하도록 설계할 예정입니다.
 
@@ -177,24 +177,15 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### 원본 검증 실행
 
-외부 로컬 원본을 읽어 게임 메서드를 실행하지 않고 완전한 모델 17개를 생성합니다. verify-originals.mjs는 이름, 메서드, 이스케이프, i18x, 필터와 변환 결과를 검증합니다. 공개 µVary API가 아닙니다.
+스크립트는 실제 Expand 함수로 완전한 모델 17개를 생성합니다. OXYD_ROOT는 로컬 원본을 가리키며 일반 패키지는 Oxyd나 i18x에 의존하지 않습니다. I18X_MODULE과 JS2CS_MODULE은 추가 검증용입니다.
 
 ```javascript
-export function ExpandTemplate(_source, _translate) {
-  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
-  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
-  // These two original headers contain only records of strings/numbers/booleans.
-  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
-  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
-  const models = JSON.parse(header.trim());
-  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
-    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
-  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
-    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
-    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
-    return [idName, _translate(template, context)];
-  }));
-}
+import { Expand } from 'gulp-mu-vary/core';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('models/NGPlayerMarbleActors.ACT.modeltemplate.json', 'utf8');
+const models = Expand(source);
+console.log(models.NGPlayerMarbleRedActor);
 ```
 
 ```powershell
@@ -215,6 +206,7 @@ Node.js 22 이상을 설치하고 저장소에서 실행하세요.
 npm ci
 npm run check
 npm test
+npm run build
 npm run tasks
 ```
 
@@ -223,3 +215,5 @@ npm run tasks
 ### 문서
 
 독일어 설명서 원본은 `dev/docs/handbook/de-DE.src.docx`에, README 원본은 `dev/docs/readme/`에 있습니다. `npm run docs`는 저장소용 8개 언어 README와 npm용 독일어 및 영어 README를 생성합니다.
+
+[Package usage: English / Deutsch](https://github.com/mamekudz/microVary/blob/main/implementations/javascript/README.md) · [Template profile](https://github.com/mamekudz/microVary/blob/main/spec/template-v1.md)

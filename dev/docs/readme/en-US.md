@@ -1,6 +1,6 @@
 A universal framework for declarative variant management, structured data transformation and platform-independent code generation.
 
-Foundation only: the libraries and variant resolver are not implemented yet. JavaScript/TypeScript, C#, PHP and C++ will share one specification and conformance suite. Games are a reference use case; the core remains engine-independent.
+The JavaScript library is implemented: named model headers, dynamic definitions including methods, a Gulp adapter, CLI and TypeScript declarations. The engine-independent core generates source text; C#, PHP and C++ ports and a general inheritance/merge resolver remain future work.
 
 The npm package is `gulp-mu-vary`, and the CLI is `muvary`. Licensed under MIT. The core is intended to work in browsers without Gulp or Node.js.
 
@@ -177,24 +177,15 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### Reference run and results
 
-The complete original files and original i18x implementation remain in the local reference projects. The script reads them and writes 17 complete model sources to build/examples/generation/*.model.js.txt without invoking game methods. It parses the simple headers of these two templates without eval; it is not a general µVary API. verify-originals.mjs additionally checks identifiers, methods, escapes, i18x, filtering and the current converter result.
+The reference workflow now uses the real Expand library function. OXYD_ROOT points to the complete local originals; ordinary package use has no Oxyd or i18x runtime dependency. generate.mjs writes 17 complete model sources. Only the additional comparison with the original translator and microJS2CS needs I18X_MODULE and JS2CS_MODULE.
 
 ```javascript
-export function ExpandTemplate(_source, _translate) {
-  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
-  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
-  // These two original headers contain only records of strings/numbers/booleans.
-  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
-  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
-  const models = JSON.parse(header.trim());
-  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
-    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
-  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
-    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
-    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
-    return [idName, _translate(template, context)];
-  }));
-}
+import { Expand } from 'gulp-mu-vary/core';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('models/NGPlayerMarbleActors.ACT.modeltemplate.json', 'utf8');
+const models = Expand(source);
+console.log(models.NGPlayerMarbleRedActor);
 ```
 
 ```powershell
@@ -215,11 +206,14 @@ Install Node.js 22 or later. Run in the repository:
 npm ci
 npm run check
 npm test
+npm run build
 npm run tasks
 ```
 
-Project information and release history are available in the µGulp dashboard. NAS preview and backup require an explicitly configured target; see `docs/backup.md`. Prepared library tasks fail explicitly until implemented.
+Project information and release history are available in the µGulp dashboard. NAS preview and backup require an explicitly configured target; see `docs/backup.md`. Build and BuildJavaScript build the npm runtime; unimplemented native-port tasks still report an error.
 
 ### Documentation
 
-The German handbook source is `dev/docs/handbook/de-DE.src.docx`. README sources are in `dev/docs/readme/`. `npm run docs` generates the repository README in eight languages and the npm README in German and English.
+The German handbook source is `dev/docs/handbook/de-DE.src.docx`. Repository README sources are in `dev/docs/readme/`; separate npm README sources are in `dev/docs/npm/`. `npm run docs` generates the repository README in eight languages and the npm README in German and English.
+
+[Package usage: English / Deutsch](https://github.com/mamekudz/microVary/blob/main/implementations/javascript/README.md) · [Template profile](https://github.com/mamekudz/microVary/blob/main/spec/template-v1.md)

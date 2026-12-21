@@ -87,3 +87,5 @@ Open decisions: Registry names, distribution channels and support policy.
 Trace variant-table expansion and dynamic keys/names/references/conditional code from Oxyd, not only merge semantics. Review the colored-marble and floor-plate original template reproduction in examples/generation before fixing input syntax. Prototype templates and context production early; Phase 5 remains production generators and packaging, not the first consideration of template generation.
 
 Follow-up: implement the recorded [microJS2CS compatibility requirements](docs/integrations/microjs2cs-follow-up.md) later, without simplifying the original methods.
+
+Implemented JavaScript milestone: safe named-model header parsing, dynamic source generation, original expression/condition profile, Gulp adapter, CLI, declarations and runtime tests. Native ports, full i18x formatting, model linking and unfinished microJS2CS integration remain separate work. Package documentation now has its own de-DE/en-US sources under dev/docs/npm; the repository retains eight-language development/reference documentation.

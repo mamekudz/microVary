@@ -1,6 +1,6 @@
 宣言的なバリアント管理、構造化データの変換、プラットフォームに依存しないコード生成のための汎用フレームワークです。
 
-現在はプロジェクトの基盤のみで、ライブラリとバリアント解決器は未実装です。JavaScript/TypeScript、C#、PHP、C++ で仕様と適合性テストを共有します。ゲームは参照用途であり、コアはエンジンに依存しません。
+JavaScript ライブラリを実装済みです。名前付きモデル、メソッドを含む動的定義、Gulp アダプター、CLI、TypeScript 宣言を提供します。コアはエンジンに依存せずソースを生成します。C#・PHP・C++ 版と一般的な継承・マージ処理は今後の課題です。
 
 npm パッケージ名は `gulp-mu-vary`、CLI は `muvary` です。MIT ライセンスです。コアは Gulp や Node.js を使わずブラウザーで動作する予定です。
 
@@ -177,24 +177,15 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### 原典での実行
 
-外部のローカル原典を読み、ゲームメソッドを実行せずに完全な17モデルを生成します。verify-originals.mjs で名前、メソッド、エスケープ、i18x、フィルター、変換結果を検証します。公開 µVary API ではありません。
+スクリプトは実際の Expand 関数で完全な17モデルを生成します。OXYD_ROOT はローカル原典を指し、通常のパッケージ利用に Oxyd や i18x は不要です。I18X_MODULE と JS2CS_MODULE は追加検証専用です。
 
 ```javascript
-export function ExpandTemplate(_source, _translate) {
-  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
-  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
-  // These two original headers contain only records of strings/numbers/booleans.
-  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
-  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
-  const models = JSON.parse(header.trim());
-  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
-    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
-  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
-    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
-    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
-    return [idName, _translate(template, context)];
-  }));
-}
+import { Expand } from 'gulp-mu-vary/core';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('models/NGPlayerMarbleActors.ACT.modeltemplate.json', 'utf8');
+const models = Expand(source);
+console.log(models.NGPlayerMarbleRedActor);
 ```
 
 ```powershell
@@ -215,6 +206,7 @@ Node.js 22 以降をインストールし、リポジトリ内で実行します
 npm ci
 npm run check
 npm test
+npm run build
 npm run tasks
 ```
 
@@ -223,3 +215,5 @@ npm run tasks
 ### ドキュメント
 
 ドイツ語マニュアルの原本は `dev/docs/handbook/de-DE.src.docx`、README の原本は `dev/docs/readme/` にあります。`npm run docs` でリポジトリ用の八言語 README と npm 用の独英二言語 README を生成します。
+
+[Package usage: English / Deutsch](https://github.com/mamekudz/microVary/blob/main/implementations/javascript/README.md) · [Template profile](https://github.com/mamekudz/microVary/blob/main/spec/template-v1.md)

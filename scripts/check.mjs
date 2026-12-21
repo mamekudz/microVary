@@ -14,7 +14,9 @@ export async function Check() {
   const version = `${release.main}.${release.minor}.${release.revision}`;
   for (const path of ['package.json', 'implementations/javascript/package.json']) {
     const pkg = await Read(path);
-    if (pkg.version !== version || pkg.private !== true) throw new Error(`Version/publication guard: ${path}`);
+    if (pkg.version !== version) throw new Error(`Version mismatch: ${path}`);
+    if (path === 'package.json' && pkg.private !== true) throw new Error('The workspace package must remain private.');
+    if (path === 'implementations/javascript/package.json' && (pkg.name !== 'gulp-mu-vary' || pkg.private === true || pkg.license !== 'MIT')) throw new Error('Invalid npm package metadata.');
   }
   async function Walk(_directory) {
     for (const entry of await readdir(_directory, { withFileTypes: true })) {

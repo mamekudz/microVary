@@ -1,6 +1,6 @@
 Ein universelles Framework für deklarative Variantenverwaltung, strukturierte Datentransformation und plattformunabhängige Codegenerierung.
 
-Projektgrundlage: Die Bibliotheken und der Variantenauflöser sind noch nicht implementiert. JavaScript/TypeScript, C#, PHP und C++ sollen dieselbe Spezifikation und gemeinsame Conformance-Tests verwenden. Spiele sind ein Referenzanwendungsfall; der Kern bleibt engineunabhängig.
+Die JavaScript-Bibliothek ist implementiert: benannte Modellköpfe, dynamische Definitionen einschließlich Methoden, Gulp-Adapter, CLI und TypeScript-Deklarationen. Der engineunabhängige Kern erzeugt Quelltext; C#-, PHP- und C++-Ports sowie ein allgemeiner Vererbungs-/Merge-Resolver bleiben zukünftige Arbeiten.
 
 Das npm-Paket heißt `gulp-mu-vary`, die CLI `muvary`. Lizenz: MIT. Der Kern soll auch ohne Gulp und Node.js im Browser nutzbar sein.
 
@@ -177,24 +177,15 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### Referenzlauf und Ergebnisse
 
-Die vollständigen Originaldateien und die ursprüngliche i18x-Implementierung bleiben in den lokalen Referenzprojekten. Das folgende Skript liest sie und schreibt 17 vollständige Modellquellen nach build/examples/generation/*.model.js.txt. Es führt keine Spielmethoden aus. Die Hilfsfunktion liest die einfachen Köpfe dieser beiden Vorlagen ohne eval; sie ist keine allgemeine µVary-API. verify-originals.mjs prüft zusätzlich Namen, Methoden, Escapes, i18x, Filter und den aktuellen Konverterbefund.
+Der Referenzlauf verwendet jetzt die echte Bibliotheksfunktion Expand. OXYD_ROOT verweist auf die vollständigen lokalen Originale; die normale Paketnutzung benötigt weder Oxyd noch i18x als Laufzeitabhängigkeit. generate.mjs schreibt 17 vollständige Modellquellen. Nur der zusätzliche Vergleich mit dem ursprünglichen Übersetzer und microJS2CS benötigt I18X_MODULE und JS2CS_MODULE.
 
 ```javascript
-export function ExpandTemplate(_source, _translate) {
-  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
-  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
-  // These two original headers contain only records of strings/numbers/booleans.
-  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
-  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
-  const models = JSON.parse(header.trim());
-  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
-    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
-  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
-    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
-    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
-    return [idName, _translate(template, context)];
-  }));
-}
+import { Expand } from 'gulp-mu-vary/core';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('models/NGPlayerMarbleActors.ACT.modeltemplate.json', 'utf8');
+const models = Expand(source);
+console.log(models.NGPlayerMarbleRedActor);
 ```
 
 ```powershell
@@ -215,11 +206,14 @@ Node.js ab Version 22 installieren. Im Repository ausführen:
 npm ci
 npm run check
 npm test
+npm run build
 npm run tasks
 ```
 
-Info und Versionshistorie sind im µGulp-Dashboard verfügbar. Die NAS-Vorschau und Sicherung benötigen ein ausdrücklich konfiguriertes Ziel; siehe `docs/backup.md`. Vorbereitete Bibliotheks-Tasks schlagen bis zur Implementierung ausdrücklich fehl.
+Info und Versionshistorie sind im µGulp-Dashboard verfügbar. Die NAS-Vorschau und Sicherung benötigen ein ausdrücklich konfiguriertes Ziel; siehe `docs/backup.md`. Build und BuildJavaScript erstellen das npm-Paket; die noch nicht implementierten Sprachports melden weiterhin einen Fehler.
 
 ### Dokumentation
 
-Die deutsche Handbuchquelle liegt unter `dev/docs/handbook/de-DE.src.docx`. README-Quellen liegen unter `dev/docs/readme/`. `npm run docs` erzeugt das Repository-README in acht Sprachen und das npm-README auf Deutsch und Englisch.
+Die deutsche Handbuchquelle liegt unter `dev/docs/handbook/de-DE.src.docx`. Repository-README-Quellen liegen unter `dev/docs/readme/`, eigenständige npm-README-Quellen unter `dev/docs/npm/`. `npm run docs` erzeugt das Repository-README in acht Sprachen und das npm-README auf Deutsch und Englisch.
+
+[Package usage: English / Deutsch](https://github.com/mamekudz/microVary/blob/main/implementations/javascript/README.md) · [Template profile](https://github.com/mamekudz/microVary/blob/main/spec/template-v1.md)

@@ -1,6 +1,6 @@
 用于声明式变体管理、结构化数据转换和跨平台代码生成的通用框架。
 
-目前仅完成项目基础：尚未实现库和变体解析器。JavaScript/TypeScript、C#、PHP 和 C++ 将共享规范和一致性测试。游戏是参考应用场景，核心不依赖任何游戏引擎。
+JavaScript 库已实现：具名模型头部、包含方法的动态定义、Gulp 适配器、CLI 和 TypeScript 声明。核心不依赖引擎，负责生成源码；C#、PHP、C++ 版本及通用继承/合并解析器仍待实现。
 
 npm 包名为 `gulp-mu-vary`，命令行工具为 `muvary`。采用 MIT 许可证。核心计划支持在浏览器中运行，无需 Gulp 或 Node.js。
 
@@ -177,24 +177,15 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### 运行原始示例
 
-脚本读取外部本地原始文件，生成完整的17个模型而不执行游戏方法。verify-originals.mjs 检查名称、方法、转义、i18x、过滤器及转换结果。这不是已发布的 µVary API。
+脚本现使用实际的 Expand 函数生成完整的17个模型。OXYD_ROOT 指向本地原始文件，常规包使用不依赖 Oxyd 或 i18x。I18X_MODULE 和 JS2CS_MODULE 仅用于附加验证。
 
 ```javascript
-export function ExpandTemplate(_source, _translate) {
-  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
-  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
-  // These two original headers contain only records of strings/numbers/booleans.
-  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
-  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
-  const models = JSON.parse(header.trim());
-  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
-    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
-  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
-    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
-    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
-    return [idName, _translate(template, context)];
-  }));
-}
+import { Expand } from 'gulp-mu-vary/core';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('models/NGPlayerMarbleActors.ACT.modeltemplate.json', 'utf8');
+const models = Expand(source);
+console.log(models.NGPlayerMarbleRedActor);
 ```
 
 ```powershell
@@ -215,6 +206,7 @@ node examples/generation/verify-originals.mjs
 npm ci
 npm run check
 npm test
+npm run build
 npm run tasks
 ```
 
@@ -223,3 +215,5 @@ npm run tasks
 ### 文档
 
 德文手册源文件位于 `dev/docs/handbook/de-DE.src.docx`。README 源文件位于 `dev/docs/readme/`。`npm run docs` 生成八种语言的仓库 README，以及德英双语的 npm README。
+
+[Package usage: English / Deutsch](https://github.com/mamekudz/microVary/blob/main/implementations/javascript/README.md) · [Template profile](https://github.com/mamekudz/microVary/blob/main/spec/template-v1.md)

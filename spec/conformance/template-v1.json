@@ -1,0 +1,13 @@
+{
+  "profile": "template-1",
+  "vectors": [
+    {"id":"named-marble", "operation":"expand", "source":"{NGPlayerMarbleRedActor:{no:2,colorName:'Red',dscpColorName:'red'}}\n//#TEMPLATE:\nngPlayerMarble<colorName/>Mass; this.<idName/>_OnConfig; <colorName ucase/>", "expected":{"NGPlayerMarbleRedActor":"ngPlayerMarbleRedMass; this.NGPlayerMarbleRedActor_OnConfig; RED"}},
+    {"id":"operator-escapes", "operation":"render", "source":"if(_changeType<gt/>=limit) x<gt/><gt/>2;", "context":{}, "expected":"if(_changeType>=limit) x>>2;"},
+    {"id":"runtime-random-branch", "operation":"render", "source":"<random if=\"true\">this.RandomInt(0,7)</random><random if=\"false\"><tileOffset/></random>", "context":{"random":false,"tileOffset":1}, "expected":"1"},
+    {"id":"literal-replacement", "operation":"render", "source":"<idName expression=\"=replace(x,'North','East');\" ucase/>", "context":{"idName":"NGNorthStone"}, "expected":"NGEASTSTONE"},
+    {"id":"context-survives", "operation":"render", "source":"NG <colorName/> Player Marble<lt/>context=\"model name\"/<gt/>", "context":{"colorName":"Red"}, "expected":"NG Red Player Marble<context=\"model name\"/>"},
+    {"id":"missing-parameter", "operation":"render", "source":"<colorName/>", "context":{}, "error":"MISSING_PARAMETER"},
+    {"id":"duplicate-header", "operation":"expand", "source":"{A:{x:1,x:2}}\n//#TEMPLATE:\nx", "error":"DUPLICATE_KEY"},
+    {"id":"invalid-nesting", "operation":"render", "source":"<x if=\"true\">a</y>", "context":{"x":true}, "error":"TAG_NESTING"}
+  ]
+}

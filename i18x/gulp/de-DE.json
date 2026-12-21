@@ -88,5 +88,17 @@
   "Release history up to V<version/><context=\"µDisplayName\"/>": "Versionshistorie bis V<version/>",
   "Prepare outputs, stage all non-ignored changes and commit using RELEASES.json.<context=\"µDescription\"/>": "Ausgaben vorbereiten, alle nicht ignorierten Änderungen vormerken und mit RELEASES.json committen.",
   "Prepare, stage and commit using RELEASES.json, then push on success.<context=\"µDescription\"/>": "Vorbereiten, vormerken, mit RELEASES.json committen und bei Erfolg pushen.",
-  "Publishing is blocked: the library implementation and package release are still pending.<context=\"task error\"/>": "Veröffentlichung gesperrt: Bibliotheksimplementierung und Paketfreigabe stehen noch aus."
+  "Publishing requires a public package with a name, version and license.<context=\"task error\"/>": "Zum Veröffentlichen wird ein öffentliches Paket mit Name, Version und Lizenz benötigt.",
+  "Run library and infrastructure tests<context=\"µDisplayName\"/>": "Bibliotheks- und Infrastrukturtests ausführen",
+  "Test template expansion, Gulp, CLI, package preparation and project checks.<context=\"µDescription\"/>": "Template-Erzeugung, Gulp, CLI, Paketvorbereitung und Projektprüfungen testen.",
+  "Build <packageName/> V<version/><context=\"µDisplayName\"/>": "<packageName/> V<version/> erstellen",
+  "Build the JavaScript library, Gulp adapter, CLI and TypeScript declarations.<context=\"µDescription\"/>": "JavaScript-Bibliothek, Gulp-Adapter, CLI und TypeScript-Deklarationen erstellen.",
+  "Build JavaScript / TypeScript V<version/><context=\"µDisplayName\"/>": "JavaScript / TypeScript V<version/> erstellen",
+  "Build the JavaScript package, declarations and CLI.<context=\"µDescription\"/>": "JavaScript-Paket, Deklarationen und CLI erstellen.",
+  "Run regression tests<context=\"µDisplayName\"/>": "Regressionstests ausführen",
+  "Check original template excerpts and runtime error handling.<context=\"µDescription\"/>": "Originalausschnitte und Fehlerbehandlung der Bibliothek prüfen.",
+  "Prepare release V<version/><context=\"µDisplayName\"/>": "Release V<version/> vorbereiten",
+  "Build, test and package the npm release without publishing.<context=\"µDescription\"/>": "npm-Release erstellen, testen und packen, ohne zu veröffentlichen.",
+  "Build, test and create the npm package archive.<context=\"µDescription\"/>": "npm-Paket bauen, testen und als Archiv erstellen.",
+  "Build, test and publish the verified gulp-mu-vary archive.<context=\"µDescription\"/>": "Geprüftes gulp-mu-vary-Archiv bauen, testen und veröffentlichen."
 }

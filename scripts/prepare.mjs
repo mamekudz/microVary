@@ -38,12 +38,16 @@ export async function Prepare() {
     await (await import('./docs.mjs')).BuildDocs();
     await (await import('./check.mjs')).Check();
     const manifest = JSON.parse(readFileSync(join(ROOT, 'implementations/javascript/package.json'), 'utf8'));
-    // The foundation package has no runtime. Once exports exist, require its real build.
+    // Build the runtime before tests and the script-free JSON packaging step.
     if (manifest.exports) Run('npm run build', { cwd: join(ROOT, 'implementations/javascript'), stdio: 'inherit' });
     Run('npm test', { stdio: 'inherit' });
     const beforePack = Fingerprint();
-    const report = JSON.parse(Run('npm pack --json --pack-destination ../../build/packages', { cwd: join(ROOT, 'implementations/javascript') }))[0];
+    // Build was completed above. Suppress lifecycle scripts here so their log
+    // output cannot corrupt npm's JSON report or rebuild after validation.
+    const report = JSON.parse(Run('npm pack --ignore-scripts --json --pack-destination ../../build/packages', { cwd: join(ROOT, 'implementations/javascript') }))[0];
     if (!report.files.some(file => file.path === 'README.md') || report.files.some(file => file.path.startsWith('.local/') || file.path === 'AGENTS.md')) throw new Error('Invalid package contents');
+    if (manifest.exports && ['dist/core.mjs', 'dist/index.mjs', 'dist/cli.mjs', 'dist/core.d.mts', 'dist/index.d.mts', 'LICENSE'].some(path => !report.files.some(file => file.path === path))) throw new Error('Runtime package is missing required files.');
+    if (manifest.exports) await (await import('./verify-npm.mjs')).VerifyPackage(join(OUTPUT, report.filename));
     if (beforePack !== Fingerprint()) throw new Error('Sources changed during packaging; retry preparation.');
     const verified = { source: beforePack, file: report.filename, artifact: createHash('sha256').update(readFileSync(join(OUTPUT, report.filename))).digest('hex'), foundationOnly: !manifest.exports };
     writeFileSync(stamp, JSON.stringify(verified, null, 2));

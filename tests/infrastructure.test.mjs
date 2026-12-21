@@ -15,9 +15,9 @@ test('vector schema rejects missing oracle and unsupported operation', async () 
   const validate = new Ajv().compile(schema);
   assert.equal(validate({ specVersion: '0.1.0-draft.1', vectors: [{ id: 'bad', operation: 'execute', input: {} }] }), false);
 });
-test('unimplemented build cannot report success', async () => {
-  const { Build } = await import('../gulpfile.mjs');
-  await assert.rejects(Build(), /NOT_IMPLEMENTED/);
+test('unimplemented language ports cannot report success', async () => {
+  const { BuildCSharp } = await import('../gulpfile.mjs');
+  await assert.rejects(BuildCSharp(), /NOT_IMPLEMENTED/);
 });
 
 test('all dashboard tasks have grouped, translated metadata and a project title', async () => {
@@ -43,7 +43,7 @@ test('all dashboard tasks have grouped, translated metadata and a project title'
       }
     }
     SetLid('de-DE');
-    await assert.rejects(tasks.Build(), /Dieser Task ist noch nicht implementiert/);
+    await assert.rejects(tasks.BuildCSharp(), /Dieser Task ist noch nicht implementiert/);
   } finally { SetLid(null); }
 });
 
@@ -79,12 +79,30 @@ test('documentation generation is reproducible and includes the required languag
   assert.equal(await readFile(npmReadme, 'utf8'), npmFirst);
 });
 
-test('NAS tasks belong to maintenance and npm publication remains blocked', async () => {
+test('NAS tasks belong to maintenance and npm package is publishable', async () => {
   const tasks = await import('../gulpfile.mjs');
   assert.equal(tasks.BackupPreview.µGroup, tasks.Versions.µGroup);
   assert.equal(tasks.BackupToNas.µGroup, tasks.Versions.µGroup);
   assert.equal(tasks.GitCommit.µParameters, undefined);
-  await assert.rejects(tasks.NpmPublish(), /pending|stehen (noch )?aus/);
+  const { AssertPublishable } = await import('../scripts/git-release.mjs');
+  const manifest = JSON.parse(await readFile(new URL('../implementations/javascript/package.json', import.meta.url), 'utf8'));
+  assert.doesNotThrow(() => AssertPublishable(manifest));
+  assert.equal(manifest.scripts.prepublishOnly, undefined);
+  assert.throws(() => AssertPublishable({ ...manifest, private: true }));
+  assert.throws(() => AssertPublishable({ ...manifest, license: 'UNLICENSED' }));
+});
+
+test('npm publication prepares first and never runs after failed checks', async () => {
+  const { NpmPrepared } = await import('../scripts/git-release.mjs');
+  const manifest = JSON.parse(await readFile(new URL('../implementations/javascript/package.json', import.meta.url), 'utf8'));
+  const calls = [];
+  await NpmPrepared(true, manifest, async () => { calls.push('prepare'); return {file:'gulp-mu-vary-0.1.0.tgz'}; }, command => calls.push(command));
+  assert.deepEqual(calls, ['prepare', 'npm publish "../../build/packages/gulp-mu-vary-0.1.0.tgz" --access public']);
+  const blocked = [];
+  await assert.rejects(NpmPrepared(true, manifest, async () => { throw new Error('failed checks'); }, command => blocked.push(command)), /failed checks/);
+  assert.deepEqual(blocked, []);
+  await assert.rejects(NpmPrepared(true, manifest, async () => ({file:'../unsafe.tgz'}), command => blocked.push(command)), /Invalid prepared/);
+  assert.deepEqual(blocked, []);
 });
 
 test('commit prepares before staging and uses release notes without context markup', async () => {
@@ -111,22 +129,4 @@ test('original MoveRoll filtering exposes type loss and the UCS boundary', async
   assert.ok(!wjs.includes('this.Roll('));
   assert.ok(ucs.includes('this.Roll('));
   assert.ok(ucs.includes('####C####'));
-});
-
-test('original model headers retain named parameters and method source without evaluation', async () => {
-  const { ExpandTemplate } = await import('../examples/generation/generate.mjs');
-  const header = await readFile(new URL('../examples/generation/marbles-header.js.txt', import.meta.url), 'utf8');
-  const method = await readFile(new URL('../examples/generation/marble-OnConfig.js.txt', import.meta.url), 'utf8');
-  const contexts = [];
-  const expanded = ExpandTemplate(header + '\n//#TEMPLATE:\n' + method, (text, context) => {
-    contexts.push(context);
-    assert.ok(text.includes('GetTotalInventoryMass()'));
-    assert.ok(text.includes('ngPlayerMarble<colorName/>Mass'));
-    return text;
-  });
-  assert.equal(Object.keys(expanded).length, 8);
-  assert.deepEqual(contexts[2], { no: 2, colorName: 'Red', dscpColorName: 'red', idName: 'NGPlayerMarbleRedActor', IDNAME: 'NGPLAYERMARBLEREDACTOR' });
-  assert.ok(contexts.every(context => !Object.hasOwn(context, 'displayName')));
-  assert.throws(() => ExpandTemplate('{ Bad: { value: (() => { throw 1; })() } }\n//#TEMPLATE:\nx', () => ''), SyntaxError);
-  assert.throws(() => ExpandTemplate(header, () => ''), /separator/);
 });

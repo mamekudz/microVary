@@ -14,26 +14,26 @@ export async function Check() { await (await import('./scripts/check.mjs')).Chec
 export async function UnitTests() {
   const { spawn } = await import('node:child_process');
   await new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ['--test', 'tests/infrastructure.test.mjs'], { stdio: 'inherit', windowsHide: true });
+    const child = spawn(process.execPath, ['--test', 'tests/infrastructure.test.mjs', 'implementations/javascript/test/runtime.test.mjs'], { stdio: 'inherit', windowsHide: true });
     child.on('error', reject);
     child.on('exit', code => code === 0 ? resolve() : reject(new Error('Tests failed with exit code <code/>.<context="task error"/>'.i18xTrans({ code }))));
   });
 }
 async function _Pending(_area) { throw new Error('NOT_IMPLEMENTED: ' + 'This task is not implemented yet. See ROADMAP.md.<context="task error"/>'.i18xTrans()); }
-export async function Build() { await _Pending('all implementations'); }
-export async function BuildJavaScript() { await _Pending('JavaScript'); }
+export async function Build() { await BuildJavaScript(); }
+export async function BuildJavaScript() { await (await import('./implementations/javascript/scripts/build.mjs')).Build(); }
 export async function BuildCSharp() { await _Pending('C#'); }
 export async function BuildPhp() { await _Pending('PHP'); }
 export async function BuildCpp() { await _Pending('C++'); }
 export async function Conformance() { await _Pending('real conformance adapters'); }
-export async function Regression() { await _Pending('runtime regression suite'); }
+export async function Regression() { await UnitTests(); }
 export async function CompareLanguages() { await _Pending('cross-language results'); }
 export async function Lint() { await _Pending('reviewed lint configuration'); }
 export async function Format() { await _Pending('reviewed formatter'); }
 export async function ValidateSchemas() { await Check(); }
 export async function Documentation() { await (await import('./scripts/docs.mjs')).BuildDocs(); }
 export async function Package() { return (await import('./scripts/prepare.mjs')).Prepare(); }
-export async function PrepareRelease() { await _Pending('release gates and authorization'); }
+export async function PrepareRelease() { return (await import('./scripts/prepare.mjs')).Prepare(); }
 export async function Versions() { await Check(); }
 export async function Clean() { await _Pending('generated output inventory; nothing is deleted'); }
 
@@ -61,28 +61,28 @@ Format.µDisplayName = "Format sources (planned)<context=\"µDisplayName\"/>".i1
 Format.µDescription = "Formatter configuration is pending.<context=\"µDescription\"/>".i18xRegister();
 
 UnitTests.µGroup = GROUP_1;
-UnitTests.µDisplayName = "Run infrastructure tests<context=\"µDisplayName\"/>".i18xRegister();
-UnitTests.µDescription = "Test foundation validation, result comparison and build guards.<context=\"µDescription\"/>".i18xRegister();
+UnitTests.µDisplayName = "Run library and infrastructure tests<context=\"µDisplayName\"/>".i18xRegister();
+UnitTests.µDescription = "Test template expansion, Gulp, CLI, package preparation and project checks.<context=\"µDescription\"/>".i18xRegister();
 
 Conformance.µGroup = GROUP_1;
 Conformance.µDisplayName = "Run conformance tests (planned)<context=\"µDisplayName\"/>".i18xRegister();
 Conformance.µDescription = "Implementation adapters are pending; no language conformance is claimed.<context=\"µDescription\"/>".i18xRegister();
 
 Regression.µGroup = GROUP_1;
-Regression.µDisplayName = "Run regression tests (planned)<context=\"µDisplayName\"/>".i18xRegister();
-Regression.µDescription = "Runtime regression tests are pending.<context=\"µDescription\"/>".i18xRegister();
+Regression.µDisplayName = "Run regression tests<context=\"µDisplayName\"/>".i18xRegister();
+Regression.µDescription = "Check original template excerpts and runtime error handling.<context=\"µDescription\"/>".i18xRegister();
 
 CompareLanguages.µGroup = GROUP_1;
 CompareLanguages.µDisplayName = "Compare language implementations (planned)<context=\"µDisplayName\"/>".i18xRegister();
 CompareLanguages.µDescription = "Cross-language result comparison requires implemented adapters.<context=\"µDescription\"/>".i18xRegister();
 
 Build.µGroup = GROUP_2;
-Build.µDisplayName = "Build all implementations (planned)<context=\"µDisplayName\"/>".i18xRegister();
-Build.µDescription = "The four libraries are not implemented yet.<context=\"µDescription\"/>".i18xRegister();
+Build.µDisplayName = "Build <packageName/> V<version/><context=\"µDisplayName\"/>".i18xRegister();
+Build.µDescription = "Build the JavaScript library, Gulp adapter, CLI and TypeScript declarations.<context=\"µDescription\"/>".i18xRegister();
 
 BuildJavaScript.µGroup = GROUP_2;
-BuildJavaScript.µDisplayName = "Build JavaScript / TypeScript (planned)<context=\"µDisplayName\"/>".i18xRegister();
-BuildJavaScript.µDescription = "The JavaScript package, declarations and CLI are pending.<context=\"µDescription\"/>".i18xRegister();
+BuildJavaScript.µDisplayName = "Build JavaScript / TypeScript V<version/><context=\"µDisplayName\"/>".i18xRegister();
+BuildJavaScript.µDescription = "Build the JavaScript package, declarations and CLI.<context=\"µDescription\"/>".i18xRegister();
 
 BuildCSharp.µGroup = GROUP_2;
 BuildCSharp.µDisplayName = "Build C# (planned)<context=\"µDisplayName\"/>".i18xRegister();
@@ -102,11 +102,11 @@ Documentation.µDescription = "The generator is pending. Edit the Markdown sourc
 
 Package.µGroup = GROUP_4;
 Package.µDisplayName = "Create packages (planned)<context=\"µDisplayName\"/>".i18xRegister();
-Package.µDescription = "Packaging requires implementations and a license decision.<context=\"µDescription\"/>".i18xRegister();
+Package.µDescription = "Build, test and create the npm package archive.<context=\"µDescription\"/>".i18xRegister();
 
 PrepareRelease.µGroup = GROUP_4;
-PrepareRelease.µDisplayName = "Prepare release (planned)<context=\"µDisplayName\"/>".i18xRegister();
-PrepareRelease.µDescription = "Release checks and explicit publication approval are still required.<context=\"µDescription\"/>".i18xRegister();
+PrepareRelease.µDisplayName = "Prepare release V<version/><context=\"µDisplayName\"/>".i18xRegister();
+PrepareRelease.µDescription = "Build, test and package the npm release without publishing.<context=\"µDescription\"/>".i18xRegister();
 
 Versions.µGroup = GROUP_5;
 Versions.µDisplayName = "Check versions<context=\"µDisplayName\"/>".i18xRegister();
@@ -171,7 +171,7 @@ NpmPreview.µDisplayName = "Preview npm package<context=\"µDisplayName\"/>".i18
 NpmPreview.µDescription = "Inspect the npm package contents without publishing.<context=\"µDescription\"/>".i18xRegister();
 NpmPublish.µGroup = "Packages and releases<context=\"µGroup\"/>".i18xRegister();
 NpmPublish.µDisplayName = "Publish npm package<context=\"µDisplayName\"/>".i18xRegister();
-NpmPublish.µDescription = "Publish gulp-mu-vary once implementation, license and package approval are complete.<context=\"µDescription\"/>".i18xRegister();
+NpmPublish.µDescription = "Build, test and publish the verified gulp-mu-vary archive.<context=\"µDescription\"/>".i18xRegister();
 
 Package.µDisplayName = "Build and verify <packageName/> V<version/><context=\"µDisplayName\"/>".i18xRegister();
 GitCommit.µDisplayName = "Commit V<version/> on <branch/><context=\"µDisplayName\"/>".i18xRegister();

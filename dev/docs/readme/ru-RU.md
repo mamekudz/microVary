@@ -1,6 +1,6 @@
 Универсальная платформа для декларативного управления вариантами, преобразования структурированных данных и платформонезависимой генерации кода.
 
-Создана только основа проекта: библиотеки и механизм разрешения вариантов ещё не реализованы. JavaScript/TypeScript, C#, PHP и C++ будут использовать общую спецификацию и тесты соответствия. Игры служат примером применения; ядро не зависит от движка.
+Библиотека JavaScript реализована: именованные модели, динамические определения с методами, адаптер Gulp, CLI и декларации TypeScript. Независимое от движка ядро генерирует исходный код. Порты C#, PHP и C++ и общий механизм наследования/слияния пока не реализованы.
 
 Пакет npm — `gulp-mu-vary`, CLI — `muvary`. Лицензия MIT. Ядро должно работать в браузере без Gulp и Node.js.
 
@@ -177,24 +177,15 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### Проверка оригиналов
 
-Скрипт читает внешние локальные оригиналы и создаёт 17 полных моделей, не вызывая игровые методы. verify-originals.mjs проверяет имена, методы, экранирование, i18x, фильтр и результат конвертера. Это не публичный API µVary.
+Скрипт использует настоящую функцию Expand и создаёт 17 полных моделей. OXYD_ROOT указывает на локальные оригиналы; пакет не зависит от Oxyd или i18x при работе. I18X_MODULE и JS2CS_MODULE нужны только для дополнительной проверки.
 
 ```javascript
-export function ExpandTemplate(_source, _translate) {
-  const parts = _source.replace(/\r\n/g, '\n').split('//#TEMPLATE:');
-  if (parts.length !== 2) throw new Error('Expected one //#TEMPLATE: separator.');
-  // These two original headers contain only records of strings/numbers/booleans.
-  // Reject other JavaScript through JSON.parse; never evaluate the header or model.
-  const header = parts[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*([}\]])/g, '$1');
-  const models = JSON.parse(header.trim());
-  const template = parts[1].split('\n').filter(line => line.trim()).join('\n')
-    .replace(/\t/g, '<tab/>').replace(/\n/g, '<newline/>');
-  return Object.fromEntries(Object.entries(models).map(([idName, parameters]) => {
-    if (!/^[A-Za-z_]\w*$/.test(idName)) throw new Error('Invalid model identifier.');
-    const context = { ...parameters, idName, IDNAME: idName.toUpperCase() };
-    return [idName, _translate(template, context)];
-  }));
-}
+import { Expand } from 'gulp-mu-vary/core';
+import { readFile } from 'node:fs/promises';
+
+const source = await readFile('models/NGPlayerMarbleActors.ACT.modeltemplate.json', 'utf8');
+const models = Expand(source);
+console.log(models.NGPlayerMarbleRedActor);
 ```
 
 ```powershell
@@ -215,6 +206,7 @@ node examples/generation/verify-originals.mjs
 npm ci
 npm run check
 npm test
+npm run build
 npm run tasks
 ```
 
@@ -223,3 +215,5 @@ npm run tasks
 ### Документация
 
 Немецкий исходник руководства: `dev/docs/handbook/de-DE.src.docx`. Исходники README: `dev/docs/readme/`. `npm run docs` создаёт README репозитория на восьми языках и README npm на немецком и английском.
+
+[Package usage: English / Deutsch](https://github.com/mamekudz/microVary/blob/main/implementations/javascript/README.md) · [Template profile](https://github.com/mamekudz/microVary/blob/main/spec/template-v1.md)

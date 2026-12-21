@@ -1,16 +1,46 @@
 {
   "name": "gulp-mu-vary",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "license": "MIT",
-  "description": "Declarative variant management and platform-independent code generation.",
+  "description": "Generate named model variants and method-bearing source from shared dynamic templates.",
   "files": [
     "dist",
+    "src",
+    "scripts/build.mjs",
     "README.md"
   ],
   "scripts": {
-    "build": "node -e \"throw new Error('JavaScript implementation pending')\"",
-    "prepublishOnly": "node -e \"throw new Error('Publication is not authorized')\""
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/runtime.test.mjs",
+    "prepack": "npm run build"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "browser": "./dist/core.mjs",
+      "default": "./dist/index.mjs"
+    },
+    "./core": {
+      "types": "./dist/core.d.mts",
+      "default": "./dist/core.mjs"
+    }
+  },
+  "types": "./dist/index.d.mts",
+  "bin": {
+    "muvary": "./dist/cli.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mamekudz/microVary.git",
+    "directory": "implementations/javascript"
+  },
+  "homepage": "https://github.com/mamekudz/microVary#readme",
+  "bugs": {
+    "url": "https://github.com/mamekudz/microVary/issues"
   }
 }

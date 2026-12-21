@@ -88,5 +88,17 @@
   "Release history up to V<version/><context=\"µDisplayName\"/>": "Release history up to V<version/>",
   "Prepare outputs, stage all non-ignored changes and commit using RELEASES.json.<context=\"µDescription\"/>": "Prepare outputs, stage all non-ignored changes and commit using RELEASES.json.",
   "Prepare, stage and commit using RELEASES.json, then push on success.<context=\"µDescription\"/>": "Prepare, stage and commit using RELEASES.json, then push on success.",
-  "Publishing is blocked: the library implementation and package release are still pending.<context=\"task error\"/>": "Publishing is blocked: the library implementation and package release are still pending."
+  "Publishing requires a public package with a name, version and license.<context=\"task error\"/>": "Publishing requires a public package with a name, version and license.",
+  "Run library and infrastructure tests<context=\"µDisplayName\"/>": "Run library and infrastructure tests",
+  "Test template expansion, Gulp, CLI, package preparation and project checks.<context=\"µDescription\"/>": "Test template expansion, Gulp, CLI, package preparation and project checks.",
+  "Build <packageName/> V<version/><context=\"µDisplayName\"/>": "Build <packageName/> V<version/>",
+  "Build the JavaScript library, Gulp adapter, CLI and TypeScript declarations.<context=\"µDescription\"/>": "Build the JavaScript library, Gulp adapter, CLI and TypeScript declarations.",
+  "Build JavaScript / TypeScript V<version/><context=\"µDisplayName\"/>": "Build JavaScript / TypeScript V<version/>",
+  "Build the JavaScript package, declarations and CLI.<context=\"µDescription\"/>": "Build the JavaScript package, declarations and CLI.",
+  "Run regression tests<context=\"µDisplayName\"/>": "Run regression tests",
+  "Check original template excerpts and runtime error handling.<context=\"µDescription\"/>": "Check original template excerpts and runtime error handling.",
+  "Prepare release V<version/><context=\"µDisplayName\"/>": "Prepare release V<version/>",
+  "Build, test and package the npm release without publishing.<context=\"µDescription\"/>": "Build, test and package the npm release without publishing.",
+  "Build, test and create the npm package archive.<context=\"µDescription\"/>": "Build, test and create the npm package archive.",
+  "Build, test and publish the verified gulp-mu-vary archive.<context=\"µDescription\"/>": "Build, test and publish the verified gulp-mu-vary archive."
 }
