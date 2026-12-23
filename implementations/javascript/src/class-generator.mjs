@@ -1,3 +1,4 @@
+import {ValidateSourceArtifact} from "./source-artifact.mjs";
 import {parse} from 'acorn';
 import {ComposeModels} from './inheritance.mjs';
 import {CopyData,Options,Fail,SafeKey} from './data.mjs';
@@ -102,6 +103,7 @@ export function GenerateClass(_models,_options={}) {
   for(const [name,method]of Object.entries(methods)){
     _Name(name);if(method.body?.kind!=='function')Fail('INVALID_METHOD','Expected method source descriptor.',{method:name});
     if(method.static&&['name','length','arguments','caller'].includes(name))Fail('MEMBER_COLLISION','Reserved function member: '+name);
+    if(method.body.sourceArtifact){const origin=ValidateSourceArtifact(method.body.sourceArtifact);if(origin.text!==method.body.source)Fail('INVALID_SOURCE_ARTIFACT','Method source does not match artifact.');}
     const selected=SelectMethodSource(method.body.source,variants);signatures[name]=AnalyzeMethod(selected,options);CollectMetadata(signatures[name]);
     lines.push((method.static?className+'['+JSON.stringify(name)+']=':'')+className+'.prototype['+JSON.stringify(name)+']=('+selected+'\n);');
   }
@@ -122,7 +124,8 @@ export function GenerateClass(_models,_options={}) {
   const bound=BindEnvironment(annotatedSource,options);
   const guard='\nfor(const name of '+JSON.stringify(bound.requirements)+')if(!Object.prototype.hasOwnProperty.call(__muEnvironment,name))throw new Error("Missing engine binding: "+name);\n';
   const source=bound.source.replace('CreateModelClass(__muEnvironment = {}) {','CreateModelClass(__muEnvironment = {}) {'+guard);
-  const result={source,annotatedSource,requirements:bound.requirements,staticBindings:requiredStatics,metadata:{...classMetadata,delegates,signatures,callbacks,modelIds:ids,modelNames:names,virtualModels:plan.virtualModels,concreteModels:plan.concreteModels},plan};
+  const sourceOrigins=Object.fromEntries(Object.entries(methods).filter(([,m])=>m.body.sourceArtifact).map(([name,m])=>[name,m.body.sourceArtifact]));
+  const result={sourceOrigins,source,annotatedSource,requirements:bound.requirements,staticBindings:requiredStatics,metadata:{...classMetadata,delegates,signatures,callbacks,modelIds:ids,modelNames:names,virtualModels:plan.virtualModels,concreteModels:plan.concreteModels},plan};
   if(JSON.stringify(result).length>options.maxTotalOutput)Fail('OUTPUT_LIMIT','Generated class exceeds the output budget.');return result;
 }
 export function GenerateClassSources(_sources,_options={}) {

@@ -10,6 +10,36 @@
 
 ## English
 
+> This README describes 0.3.1. For a supplied local archive, use `npm install --save-dev ./gulp-mu-vary-0.3.1.tgz`. Registry installation requires that version to be published.
+
+Create product variants, JSON data and model definitions from one shared template instead of maintaining separate copies. µVary takes **named parameter objects and template text**, returning **text, JSON strings or JavaScript data**. Separate composition APIs resolve inherited properties and methods; the class generator produces a JavaScript class artifact. Method text is not executed during template expansion.
+
+### Smallest useful example
+
+```sh
+npm install --save-dev gulp-mu-vary@0.3.1
+```
+
+```javascript
+// quickstart.mjs - node quickstart.mjs
+import { Generate } from 'gulp-mu-vary/core';
+const variants = { Small: { size: 2 }, Large: { size: 4 } };
+const data = Generate(variants, '{"id":<idName json/>,"size":<size json/>}', { format: 'data' });
+console.log(JSON.stringify(data));
+// {"Small":{"id":"Small","size":2},"Large":{"id":"Large","size":4}}
+```
+
+### Where it runs and what it produces
+
+| Layer | Scope and evidence |
+| --- | --- |
+| Host | Node.js 20+ for CLI/Gulp; engine-independent core also tested in Chrome 143. Prior 0.2.0 CI passed on Windows/Linux/macOS; current package quickstart checked locally on Windows. |
+| Output | Shared parameters → text, JSON/data, model composition and JavaScript class source. Consumers provide resources and engine services. |
+| Native targets | C#/C++/PHP runtime ports remain planned. Generating native source through another package is a different capability. |
+| Integration | `gulp-mu-js2cs@0.3.0` consumes `GenerateClass`'s `ClassArtifact` for C#/C++20. Local .NET/MSVC fixtures passed; no full Unity/Unreal/mobile game build follows from that. |
+
+Use µVary alone for variants and data. `gulp-mu-build-filter@2.1.0` can first remove build-only regions while preserving type comments. With `structured-v1`, pass `artifact.text` as a method descriptor's `source` and the artifact as `sourceArtifact`; µVary carries method provenance into the class artifact. This is not automatic extraction of complete model files. i18x localization and engine adaptation remain separate.
+
 A universal framework for declarative variant management, structured data transformation and platform-independent code generation.
 
 The JavaScript library is implemented: named model headers, dynamic definitions including methods, a Gulp adapter, CLI and TypeScript declarations. The engine-independent core generates source text; C#, PHP and C++ ports and general recursive parameter merging remain future work.
@@ -341,9 +371,44 @@ The default export of artifact.source is CreateModelClass(environment). It retur
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 
+## 0.3.1 - release notes
+
+- Document template-to-JSON usage, model composition and source handoff with executable package examples.
+- Clarify JavaScript runtime support versus planned native ports and improve npm discovery metadata.
+
 <a id="de-DE"></a>
 
 ## Deutsch
+
+> This README describes 0.3.1. For a supplied local archive, use `npm install --save-dev ./gulp-mu-vary-0.3.1.tgz`. Registry installation requires that version to be published.
+
+Erzeuge Produktvarianten, JSON-Daten und Modelldefinitionen aus einer gemeinsamen Vorlage statt aus getrennten Kopien. µVary erwartet **benannte Parameterobjekte und Vorlagentext** und liefert **Text, JSON-Zeichenketten oder JavaScript-Daten**. Gesonderte Kompositions-APIs lösen vererbte Eigenschaften und Methoden auf; der Klassengenerator liefert ein JavaScript-Klassenartefakt. Methodentext wird bei der Vorlagenexpansion nicht ausgeführt.
+
+### Kleiner ausführbarer Einstieg
+
+```sh
+npm install --save-dev gulp-mu-vary@0.3.1
+```
+
+```javascript
+// quickstart.mjs - node quickstart.mjs
+import { Generate } from 'gulp-mu-vary/core';
+const variants = { Small: { size: 2 }, Large: { size: 4 } };
+const data = Generate(variants, '{"id":<idName json/>,"size":<size json/>}', { format: 'data' });
+console.log(JSON.stringify(data));
+// {"Small":{"id":"Small","size":2},"Large":{"id":"Large","size":4}}
+```
+
+### Ausführung und Ausgabe
+
+| Ebene | Umfang und Nachweis |
+| --- | --- |
+| Host | Node.js 20+ für CLI/Gulp; unabhängiger Kern auch in Chrome 143 geprüft. Frühere 0.2.0-CI unter Windows/Linux/macOS bestanden; aktueller Paketeinstieg lokal unter Windows geprüft. |
+| Ausgabe | Gemeinsame Parameter → Text, JSON/Daten, Modellkomposition und JavaScript-Klassenquelltext. Ressourcen und Engine-Dienste stellt der Verbraucher. |
+| Native Ziele | C#-/C++-/PHP-Laufzeitports bleiben geplant. Native Quelltexterzeugung durch ein anderes Paket ist eine andere Fähigkeit. |
+| Integration | `gulp-mu-js2cs@0.3.0` verarbeitet das `ClassArtifact` von `GenerateClass` zu C#/C++20. Lokale .NET-/MSVC-Fixtures bestanden; kein vollständiger Unity-/Unreal-/Mobile-Spielbuild daraus ableitbar. |
+
+Für Varianten und Daten genügt µVary. `gulp-mu-build-filter@2.1.0` kann vorab Buildbereiche entfernen und Typkommentare erhalten. Bei `structured-v1` erhält ein Methodendeskriptor `artifact.text` als `source` und das Artefakt als `sourceArtifact`; µVary trägt die Methodenherkunft ins Klassenartefakt weiter. Das extrahiert keine vollständigen Modelldateien automatisch. i18x-Lokalisierung und Engine-Anpassung bleiben gesonderte Schritte.
 
 Ein universelles Framework für deklarative Variantenverwaltung, strukturierte Datentransformation und plattformunabhängige Codegenerierung.
 
@@ -675,6 +740,16 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 Der Default-Export von artifact.source ist CreateModelClass(environment). Er liefert den Konstruktor; new erzeugt eine Instanz. artifact.requirements nennt echte Engine-Symbole, artifact.staticBindings benötigte Klassenmitglieder für environment.classStatics. Engine-Felder und -Methoden kommen über engine.properties, engine.finalProperties und engine.methods. Fehlende Bibliotheken oder Bindungen führen zu Fehlern. Die Erzeugung führt keinen Modellcode aus; lade nur vertrauenswürdigen erzeugten Code. Typmetadaten und Originalquellen bleiben für microJS2CS erhalten; eine C#-Übersetzung wird nicht behauptet.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
+
+
+### 0.3.0: strukturierte Quellherkunft
+
+Methoden können optional sourceArtifact mit dem Vertrag mu.annotated-source/1 tragen. GenerateClass erhält die geprüfte Herkunft in sourceOrigins und im Modellplan. Alte Methodenstrings bleiben kompatibel. Die Zuordnung zum Compiler ist methodengenau; keine tokenexakte Source Map. Artefakte enthalten Originalquellen einschließlich ausgefilterter Bereiche und gehören nicht ungeprüft in öffentliche Ausgaben. Vertrag: spec/source-artifact-v1.md im Repository.
+
+## 0.3.1 - release notes
+
+- Document template-to-JSON usage, model composition and source handoff with executable package examples.
+- Clarify JavaScript runtime support versus planned native ports and improve npm discovery metadata.
 
 <a id="fr-FR"></a>
 

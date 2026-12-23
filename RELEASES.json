@@ -2,9 +2,41 @@
   "releases": [
     {
       "main": 0,
+      "minor": 3,
+      "revision": 2,
+      "date": "2026-12-22 19:38",
+      "beta": false,
+      "info": [
+        "Include the release history and tested package combinations in the npm archive.<context=\"release info\"/>",
+        "Check archive contents before packaging and publication.<context=\"release info\"/>"
+      ]
+    },
+    {
+      "main": 0,
+      "minor": 3,
+      "revision": 1,
+      "date": "2026-12-21 17:59",
+      "beta": false,
+      "info": [
+        "Document template-to-JSON usage, model composition and source handoff with executable package examples.<context=\"release info\"/>",
+        "Clarify JavaScript runtime support versus planned native ports and improve npm discovery metadata.<context=\"release info\"/>"
+      ]
+    },
+    {
+      "main": 0,
+      "minor": 3,
+      "revision": 0,
+      "date": "2026-12-21 17:01",
+      "beta": false,
+      "info": [
+        "Preserve validated method provenance in composed class artifacts<context=\"release info\"/>"
+      ]
+    },
+    {
+      "main": 0,
       "minor": 2,
       "revision": 0,
-      "date": "2026-12-21",
+      "date": "2026-12-21 15:32",
       "beta": false,
       "info": [
         "Structured parameter paths and explicit JSON interpolation<context=\"release info\"/>",
@@ -18,7 +50,7 @@
       "main": 0,
       "minor": 1,
       "revision": 1,
-      "date": "2026-12-21",
+      "date": "2026-12-21 13:17",
       "beta": true,
       "info": [
         "Direct in-memory generation examples using the original marble parameters and OnConfig method<context=\"release info\"/>",
@@ -29,7 +61,7 @@
       "main": 0,
       "minor": 1,
       "revision": 0,
-      "date": "2026-12-21",
+      "date": "2026-12-21 12:40",
       "beta": true,
       "info": [
         "JavaScript template generation with named model headers, preserved methods and i18x-style conditions<context=\"release info\"/>",

@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, mkdirSync, existsSync, writeFileSync, unlink
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CheckArchive } from '../implementations/javascript/release-tools/check-package.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUTPUT = join(ROOT, 'build', 'packages');
 function Run(_command, _options = {}) {
@@ -33,7 +34,10 @@ export async function Prepare() {
     const source = Fingerprint();
     if (existsSync(stamp)) {
       const previous = JSON.parse(readFileSync(stamp, 'utf8'));
-      if (previous.source === source && existsSync(join(OUTPUT, previous.file)) && createHash('sha256').update(readFileSync(join(OUTPUT, previous.file))).digest('hex') === previous.artifact) return previous;
+      if (previous.source === source && existsSync(join(OUTPUT, previous.file)) && createHash('sha256').update(readFileSync(join(OUTPUT, previous.file))).digest('hex') === previous.artifact) {
+        CheckArchive(join(OUTPUT, previous.file), join(ROOT, 'implementations/javascript'));
+        return previous;
+      }
     }
     await (await import('./docs.mjs')).BuildDocs();
     await (await import('./check.mjs')).Check();
@@ -45,6 +49,7 @@ export async function Prepare() {
     // Build was completed above. Suppress lifecycle scripts here so their log
     // output cannot corrupt npm's JSON report or rebuild after validation.
     const report = JSON.parse(Run('npm pack --ignore-scripts --json --pack-destination ../../build/packages', { cwd: join(ROOT, 'implementations/javascript') }))[0];
+    CheckArchive(join(OUTPUT, report.filename), join(ROOT, 'implementations/javascript'));
     if (!report.files.some(file => file.path === 'README.md') || report.files.some(file => file.path.startsWith('.local/') || file.path === 'AGENTS.md')) throw new Error('Invalid package contents');
     if (manifest.exports && ['dist/core.mjs', 'dist/data.mjs', 'dist/structured.mjs', 'dist/inheritance.mjs', 'dist/class-generator.mjs', 'dist/class-source.mjs', 'dist/class-generator.d.mts', 'dist/inheritance.d.mts', 'dist/model-source.mjs', 'dist/model-source.d.mts', 'THIRD_PARTY_NOTICES.md', 'dist/index.mjs', 'dist/cli.mjs', 'dist/core.d.mts', 'dist/index.d.mts', 'LICENSE'].some(path => !report.files.some(file => file.path === path))) throw new Error('Runtime package is missing required files.');
     if (manifest.exports) await (await import('./verify-npm.mjs')).VerifyPackage(join(OUTPUT, report.filename));

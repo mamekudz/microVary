@@ -29,3 +29,14 @@ test('missing engine class members are explicit instead of becoming undefined',a
 test('model methods replace initial engine members before library collection',async()=>{const {Class}=await Load({Base:Base()},{engine:{methods:{Base_OnProbe:{body:F('function(){return -1;}'),static:false}}}});assert.equal(new Class().Base_OnProbe(2),3);});
 
 test('class metadata retains library and engine usings and converter directives',()=>{const library=ParseLibrarySource('function Lib(){\n//@UCS:{usings:["System.Collections.Generic"],types:{items:"List<int>"}}\nthis.items=[];\n}','Lib');const result=GenerateClass({A:{modelInfo:{id:1,libs:['Lib']}}},{libraries:{Lib:library},engine:{metadata:{usings:['Engine'],types:{_landscape:'Landscape'},casts:{test:'replacement'}}}});assert.deepEqual(result.metadata.usings,['Engine','System.Collections.Generic']);assert.equal(result.metadata.types._landscape,'Landscape');assert.equal(result.metadata.types.items,'List<int>');assert.equal(result.metadata.casts.test,'replacement');assert.ok(result.annotatedSource.includes('//@UCS:{"className":"OxydObject"'));});
+
+test('method provenance survives composition and rejects stale text',()=>{
+ const source='function()/*#double*/{return 2.5;}';
+ const sourceArtifact={kind:'mu.annotated-source',schemaVersion:1,sourceId:'method.js',original:source,text:source,mappings:[{generatedStart:0,generatedEnd:source.length,originalStart:0,originalEnd:source.length,line:1,column:1}]};
+ const models={Sample:{modelInfo:{id:1,methodes:{Read:{kind:'function',source,sourceArtifact}}}}};
+ const artifact=GenerateClass(models);
+ assert.equal(artifact.sourceOrigins.Sample_Read.sourceId,'method.js');
+ assert.equal(artifact.plan.methods.Sample_Read.body.sourceArtifact.text,source);
+ models.Sample.modelInfo.methodes.Read.source+=' ';
+ assert.throws(()=>GenerateClass(models),{code:'INVALID_SOURCE_ARTIFACT'});
+});

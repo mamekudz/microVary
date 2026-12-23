@@ -1,21 +1,36 @@
 {
   "name": "gulp-mu-vary",
-  "version": "0.2.0",
+  "version": "0.3.2",
   "private": false,
   "type": "module",
   "license": "MIT",
-  "description": "Generate named model variants and method-bearing source from shared dynamic templates.",
+  "keywords": [
+    "templates",
+    "variants",
+    "json",
+    "code-generation",
+    "model-inheritance",
+    "gulp"
+  ],
+  "description": "Generate text, JSON data and inherited model classes from shared templates and named variant parameters.",
   "files": [
     "dist",
     "src",
     "scripts/build.mjs",
     "README.md",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "RELEASES.json",
+    "COMPATIBILITY.json",
+    "RELEASE-NOTES.md",
+    "release-tools",
+    "release-evidence"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/runtime.test.mjs test/structured.test.mjs test/inheritance.test.mjs test/class-generator.test.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build && npm run check:release",
+    "check:release": "node release-tools/check-package.mjs",
+    "prepublishOnly": "npm run check:release"
   },
   "exports": {
     ".": {
@@ -54,5 +69,11 @@
   },
   "dependencies": {
     "acorn": "8.19.2"
+  },
+  "releaseMetadata": {
+    "schemaVersion": 1,
+    "notes": "RELEASES.json",
+    "compatibility": "COMPATIBILITY.json",
+    "guide": "RELEASE-NOTES.md"
   }
 }

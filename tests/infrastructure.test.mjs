@@ -74,7 +74,7 @@ test('documentation generation is reproducible and includes the required languag
   const npmFirst = await readFile(npmReadme, 'utf8');
   for (const locale of ['de-DE', 'en-US', 'fr-FR', 'es-ES', 'ru-RU', 'ja-JP', 'ko-KR', 'zh-CN']) assert.ok(first.includes(`id="${locale}"`));
   assert.ok(npmFirst.includes('## Deutsch') && npmFirst.includes('## English'));
-  assert.ok(npmFirst.indexOf('## Deutsch') < npmFirst.indexOf('## English'));
+  assert.ok(npmFirst.indexOf('## English') < npmFirst.indexOf('## Deutsch'));
   assert.ok(npmFirst.includes('[Deutsch](#deutsch)') && npmFirst.includes('[English](#english)'));
   await BuildDocs();
   assert.equal(await readFile(readme, 'utf8'), first);
@@ -89,7 +89,7 @@ test('NAS tasks belong to maintenance and npm package is publishable', async () 
   const { AssertPublishable } = await import('../scripts/git-release.mjs');
   const manifest = JSON.parse(await readFile(new URL('../implementations/javascript/package.json', import.meta.url), 'utf8'));
   assert.doesNotThrow(() => AssertPublishable(manifest));
-  assert.equal(manifest.scripts.prepublishOnly, undefined);
+  assert.equal(manifest.scripts.prepublishOnly, 'npm run check:release');
   assert.throws(() => AssertPublishable({ ...manifest, private: true }));
   assert.throws(() => AssertPublishable({ ...manifest, license: 'UNLICENSED' }));
 });

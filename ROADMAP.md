@@ -1,6 +1,6 @@
 # Roadmap
 
-No milestone authorizes publication. Product version: 0.2.0; spec profiles are versioned separately. The earlier phase roadmap is superseded by these evidence-based milestones.
+No milestone authorizes publication. Current product version: 0.3.2; spec profiles are versioned separately. The earlier phase roadmap is superseded by these evidence-based milestones.
 
 ## 0.1 — Original source templates (implemented)
 
@@ -40,3 +40,12 @@ Ratified specification, migration guarantees, independently checked conformance,
 - [microJS2CS follow-up](docs/integrations/microjs2cs-follow-up.md): preserve typed source and resolve unsupported original methods later; no converter changes in this project.
 - Bolo OKLCH, material behavior, game physics, resource loading and UI remain host functions. Reference repository is read-only.
 - [Architecture analysis](docs/architecture/data-runtime.md), [profile 2](spec/template-v2.md), [runtime draft](spec/runtime-v3-draft.md).
+
+
+## Ecosystem acceptance within 0.3 / 0.4 (planned, 2026-12-21)
+
+- P0 / 0.3: version the existing ClassArtifact export, preserving source spans, neutral field types, signatures, requirements and the resolved composition plan. Depends on the compiler input contract and type-preserving filter output. Acceptance: one diamond/virtual-base/default-callback/static-binding fixture keeps model IDs, dispatch order and instance isolation through JS, C# and C++. Backends consume the plan; they do not reimplement inheritance.
+- P1 / 0.4: run the existing profile vectors against actual C#, C++ and PHP implementations; missing runners are missing evidence, never passes. Dependencies: versioned profiles and native adapters. Acceptance: data, ordering, error and callback vectors agree. Rust remains a proposal contingent on a demonstrated runtime use case.
+
+
+0.3.0 local candidate: source-artifact-v1 method provenance implemented. Template/whole-model extraction and token-level target mappings remain planned. See spec/source-artifact-v1.md.
