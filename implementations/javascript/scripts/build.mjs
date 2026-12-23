@@ -1,8 +1,21 @@
+import { ValidateHistory } from '../release-tools/check-package.mjs';
 import { mkdir, readdir, copyFile, readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 export async function Build() {
+  // The repository history is canonical; a standalone npm package uses its bundled copy.
+  const history = new URL('../../../RELEASES.json', import.meta.url);
+  const workspaceManifest = new URL('../../../package.json', import.meta.url);
+  const inWorkspace = existsSync(workspaceManifest) && JSON.parse(await readFile(workspaceManifest, 'utf8')).name === 'microvary-workspace';
+  if (inWorkspace) {
+    const releases = JSON.parse(await readFile(history, 'utf8'));
+    const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+    if (manifest.name !== 'gulp-mu-vary') throw new Error('Unexpected package.');
+    ValidateHistory(manifest, releases);
+    await copyFile(history, new URL('../RELEASES.json', import.meta.url));
+  }
   const source = new URL('../src/', import.meta.url); const output = new URL('../dist/', import.meta.url);
   await mkdir(output, { recursive: true });
   for (const name of await readdir(source)) {

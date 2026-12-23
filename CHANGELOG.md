@@ -1,3 +1,17 @@
+## 0.3.2 - release notes
+
+- Bundle release history, explicit migration notes and tested version combinations; validate the real npm archive before publication.
+- Keep the npm README English first, followed by German.
+
+## 0.3.1 - release notes
+
+- Document template-to-JSON usage, model composition and source handoff with executable package examples.
+- Clarify JavaScript runtime support versus planned native ports and improve npm discovery metadata.
+
+## 0.3.0 — published
+
+Validated optional source provenance for composed methods; existing text APIs retained. Publication verified against the prepared archive.
+
 # Changelog
 
 ## 0.2.0 — 2026-12-21
