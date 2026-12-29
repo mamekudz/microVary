@@ -8,4 +8,4 @@ For the stream interface run `npx gulp --gulpfile examples/build-filter/gulpfile
 
 Version boundary: remove mode in 2.0.8 treats ONLY_ALL_OF as any-match for multiple selectors; the original demonstrated block has one selector, UCS. Do not generalize this result to multiple selectors. setupComments and remove mode have different behavior. The filter neither resolves model inheritance nor converts JavaScript to C#.
 
-The current microJS2CS adapter is incomplete for these original methods and for the ####C#### handoff. Track the work in [the integration backlog](../integrations/microjs2cs-follow-up.md). Do not alter the original methods to conceal the missing converter behavior.
+The current microJS2XXL adapter is incomplete for these original methods and for the ####C#### handoff. Track the work in [the integration backlog](../integrations/microjs2cs-follow-up.md). Do not alter the original methods to conceal the missing converter behavior.

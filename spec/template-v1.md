@@ -36,4 +36,4 @@ Default limits: 8,000,000 input code units; 8,000,000 per-model output; 64,000,0
 
 The Gulp adapter accepts buffered Vinyl files, preserves cwd/base metadata, clones one output per model and rejects duplicate output paths. Source mode writes `<id>.model.js.txt`; esm mode writes `<id>.mjs`. CLI uses the same formats and validates expansion before writes. UTF-8 and BOM-marked UTF-16LE are supported by the file adapters. Runtime dependencies: none.
 
-i18x translation remains a separate stage. Preserve the annotated expansion for microJS2CS; filtered UCS output from build-filter 2.0.8 is not a compatible replacement. No C# compilation, game execution, native-language conformance or universal i18x compatibility is claimed.
+i18x translation remains a separate stage. Preserve the annotated expansion for microJS2XXL; filtered UCS output from build-filter 2.0.8 is not a compatible replacement. No C# compilation, game execution, native-language conformance or universal i18x compatibility is claimed.

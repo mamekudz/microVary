@@ -51,7 +51,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-原始顺序通过重复扫描确定。属性采用最后一次完整声明；配置采用输入顺序中的首次声明。方法保留带模型前缀的名称，不会自动调用基类方法。结果包含供宿主使用的表和分派源码。资源加载、具体引擎服务、i18x 和 microJS2CS 仍是独立阶段。
+原始顺序通过重复扫描确定。属性采用最后一次完整声明；配置采用输入顺序中的首次声明。方法保留带模型前缀的名称，不会自动调用基类方法。结果包含供宿主使用的表和分派源码。资源加载、具体引擎服务、i18x 和 microJS2XXL 仍是独立阶段。
 
 核心没有运行时依赖；独立的模型源码解析器使用 Acorn。 [完整原始示例和对比](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -208,7 +208,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### 结合 build-filter 与 microJS2CS
+#### 结合 build-filter 与 microJS2XXL
 
 保留 MoveRoll 的类型注释和原始 UCS 块。过滤器 2.0.8 在 WJS 下移除该块，在 UCS 下保留并添加 ####C#### 前缀；此输出尚不是可编译的 C#。
 
@@ -234,7 +234,7 @@ MoveRoll:function(){
 },
 ```
 
-2.0.8 的 remove 模式还会删除 `/*#double*/` 等类型注释，因此必须为 microJS2CS 单独保留带注释的展开源码。
+2.0.8 的 remove 模式还会删除 `/*#double*/` 等类型注释，因此必须为 microJS2XXL 单独保留带注释的展开源码。
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -250,7 +250,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 microJS2CS 0.1.0 目前对 OnConfig 和 OnIntoLife 返回 UNSUPPORTED_SHARED_BODY。转换器尚未完成；所需后续工作记录在 docs/integrations/microjs2cs-follow-up.md，不简化原始方法。
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -282,12 +282,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### 开发
 
@@ -325,6 +325,6 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-artifact.source 的默认导出 CreateModelClass(environment) 返回构造函数，使用 new 创建实例。artifact.requirements 列出引擎符号；artifact.staticBindings 列出应由 environment.classStatics 提供的类成员。引擎字段和方法通过 engine.properties、engine.finalProperties 和 engine.methods 提供。缺少库或绑定时会明确报错。生成阶段不会执行模型代码；只加载可信的生成代码。类型元数据和原始源码保留供 microJS2CS 使用，但不宣称 C# 转换已完成。
+artifact.source 的默认导出 CreateModelClass(environment) 返回构造函数，使用 new 创建实例。artifact.requirements 列出引擎符号；artifact.staticBindings 列出应由 environment.classStatics 提供的类成员。引擎字段和方法通过 engine.properties、engine.finalProperties 和 engine.methods 提供。缺少库或绑定时会明确报错。生成阶段不会执行模型代码；只加载可信的生成代码。类型元数据和原始源码保留供 microJS2XXL 使用，但不宣称 C# 转换已完成。
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)

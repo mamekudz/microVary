@@ -44,7 +44,7 @@ Der Vergleichsrunner übernimmt die unveränderten Sortier-, Property- und Konfi
 
 ## Weiterverarbeitung
 
-ComposeModels liefert den Kompositionsplan. Die nachgeschaltete GenerateClass-API erzeugt jetzt die vollständige allgemeine Klasse einschließlich Bibliotheksmitgliedern und typisierten Fallbacks. Ressourcenladen und konkrete Engine-Dienste bleiben beim Host. Kontextmarkierte en-US-Texte gehen anschließend an i18x. Zielzweige und Typannotationen bleiben für build-filter bzw. microJS2CS erhalten; eine erfolgreiche C#-Übersetzung der Originalmethoden ist damit noch nicht behauptet. Die ausstehende microJS2CS-Unterstützung ist [gesondert vorgemerkt](../../docs/integrations/microjs2cs-follow-up.md).
+ComposeModels liefert den Kompositionsplan. Die nachgeschaltete GenerateClass-API erzeugt jetzt die vollständige allgemeine Klasse einschließlich Bibliotheksmitgliedern und typisierten Fallbacks. Ressourcenladen und konkrete Engine-Dienste bleiben beim Host. Kontextmarkierte en-US-Texte gehen anschließend an i18x. Zielzweige und Typannotationen bleiben für build-filter bzw. microJS2XXL erhalten; eine erfolgreiche C#-Übersetzung der Originalmethoden ist damit noch nicht behauptet. Die ausstehende microJS2XXL-Unterstützung ist [gesondert vorgemerkt](../../docs/integrations/microjs2cs-follow-up.md).
 
 Die [normative Spezifikation](../../spec/inheritance-v1.md) beschreibt Rückgabefelder, Grenzen und Fehler. Ein allgemeiner rekursiver Merge von Template-Parametern ist ein anderer, weiterhin offener Entwurf.
 

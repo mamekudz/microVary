@@ -51,7 +51,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-원본 순서는 반복 탐색으로 결정됩니다. 속성은 마지막 선언 전체를, 설정은 입력 순서의 첫 선언을 사용합니다. 메서드는 모델 이름으로 한정되며 기반 메서드를 자동 호출하지 않습니다. 결과에는 호스트용 테이블과 디스패치 소스가 포함됩니다. 리소스 로딩, 구체적인 엔진 서비스, i18x 및 microJS2CS는 별도 단계입니다.
+원본 순서는 반복 탐색으로 결정됩니다. 속성은 마지막 선언 전체를, 설정은 입력 순서의 첫 선언을 사용합니다. 메서드는 모델 이름으로 한정되며 기반 메서드를 자동 호출하지 않습니다. 결과에는 호스트용 테이블과 디스패치 소스가 포함됩니다. 리소스 로딩, 구체적인 엔진 서비스, i18x 및 microJS2XXL는 별도 단계입니다.
 
 코어에는 런타임 의존성이 없으며 별도 모델 소스 파서는 Acorn을 사용합니다. [완전한 원본 예제 및 비교](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -208,7 +208,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### build-filter와 microJS2CS 조합
+#### build-filter와 microJS2XXL 조합
 
 MoveRoll의 형식 주석과 원본 UCS 블록을 유지합니다. 필터 2.0.8은 WJS에서 블록을 제거하고 UCS에서는 ####C#### 접두사와 함께 남깁니다. 아직 컴파일 가능한 C#이 아닙니다.
 
@@ -234,7 +234,7 @@ MoveRoll:function(){
 },
 ```
 
-2.0.8의 remove 모드는 `/*#double*/` 같은 형식 주석도 제거합니다. microJS2CS용으로 형식 주석이 있는 확장 소스를 별도로 보존해야 합니다.
+2.0.8의 remove 모드는 `/*#double*/` 같은 형식 주석도 제거합니다. microJS2XXL용으로 형식 주석이 있는 확장 소스를 별도로 보존해야 합니다.
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -250,7 +250,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 microJS2CS 0.1.0은 현재 OnConfig와 OnIntoLife를 UNSUPPORTED_SHARED_BODY로 거부합니다. 변환기는 개발 중이며 필요한 후속 작업은 docs/integrations/microjs2cs-follow-up.md에 기록합니다. 원본 메서드는 단순화하지 않습니다.
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -282,12 +282,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### 개발
 
@@ -325,6 +325,6 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-artifact.source의 기본 내보내기인 CreateModelClass(environment)는 생성자를 반환하며 new로 인스턴스를 만듭니다. artifact.requirements는 엔진 심볼을, artifact.staticBindings는 environment.classStatics에 필요한 클래스 멤버를 나타냅니다. 엔진 필드와 메서드는 engine.properties, engine.finalProperties 및 engine.methods로 제공합니다. 라이브러리나 바인딩이 없으면 오류가 발생합니다. 생성 중에는 모델 코드를 실행하지 않으며 신뢰할 수 있는 생성 코드만 로드해야 합니다. 형식 메타데이터와 원본 소스는 microJS2CS를 위해 유지하지만 C# 변환의 완성을 주장하지 않습니다.
+artifact.source의 기본 내보내기인 CreateModelClass(environment)는 생성자를 반환하며 new로 인스턴스를 만듭니다. artifact.requirements는 엔진 심볼을, artifact.staticBindings는 environment.classStatics에 필요한 클래스 멤버를 나타냅니다. 엔진 필드와 메서드는 engine.properties, engine.finalProperties 및 engine.methods로 제공합니다. 라이브러리나 바인딩이 없으면 오류가 발생합니다. 생성 중에는 모델 코드를 실행하지 않으며 신뢰할 수 있는 생성 코드만 로드해야 합니다. 형식 메타데이터와 원본 소스는 microJS2XXL를 위해 유지하지만 C# 변환의 완성을 주장하지 않습니다.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)

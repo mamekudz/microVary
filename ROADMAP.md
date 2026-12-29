@@ -37,6 +37,6 @@ Ratified specification, migration guarantees, independently checked conformance,
 ## Separate integration work
 
 - i18x catalogs/locales stay outside the core; do not claim the entire i18x format engine.
-- [microJS2CS follow-up](docs/integrations/microjs2cs-follow-up.md): preserve typed source and resolve unsupported original methods later; no converter changes in this project.
+- [microJS2XXL follow-up](docs/integrations/microjs2cs-follow-up.md): preserve typed source and resolve unsupported original methods later; no converter changes in this project.
 - Bolo OKLCH, material behavior, game physics, resource loading and UI remain host functions. Reference repository is read-only.
 - [Architecture analysis](docs/architecture/data-runtime.md), [profile 2](spec/template-v2.md), [runtime draft](spec/runtime-v3-draft.md).

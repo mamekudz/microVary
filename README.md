@@ -63,7 +63,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-Original ordering uses repeated scans. Properties use the last complete declaration; configurations use the first declaration in input order. Methods retain model-qualified names; base methods are not implicitly called. The result contains tables and dispatch source for the host. Resource loading, concrete engine services, i18x and microJS2CS remain separate stages.
+Original ordering uses repeated scans. Properties use the last complete declaration; configurations use the first declaration in input order. Methods retain model-qualified names; base methods are not implicitly called. The result contains tables and dispatch source for the host. Resource loading, concrete engine services, i18x and microJS2XXL remain separate stages.
 
 The core has no runtime dependencies; the separate model-source parser uses Acorn. [Complete original example and comparison](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -220,7 +220,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### Combining gulp-mu-build-filter and microJS2CS
+#### Combining gulp-mu-build-filter and microJS2XXL
 
 The original MoveRoll method includes a double type annotation, a UCS block and C# syntax inside that comment block. Select the target after model expansion and preserve type metadata for conversion. gulp-mu-build-filter 2.0.8 removes the UCS block for WJS; for UCS it retains it with ####C#### prefixes. That output is not compiled C# and cannot be imported unchanged as a JavaScript function.
 
@@ -246,7 +246,7 @@ MoveRoll:function(){
 },
 ```
 
-In addition, remove mode in 2.0.8 strips type markers such as `/*#double*/`. Keep the annotated expanded source separately for microJS2CS; filtered output alone is insufficient.
+In addition, remove mode in 2.0.8 strips type markers such as `/*#double*/`. Keep the annotated expanded source separately for microJS2XXL; filtered output alone is insufficient.
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -262,7 +262,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 The ConvertMethod call below receives unchanged generated original methods. microJS2CS 0.1.0 currently reports UNSUPPORTED_SHARED_BODY for both OnConfig and OnIntoLife. The converter is unfinished, so the examples are not simplified to fit it. Required extensions and original regression cases are tracked in docs/integrations/microjs2cs-follow-up.md. No successful C# build is claimed.
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -280,7 +280,7 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### Reference run and results
 
-The reference workflow now uses the real Expand library function. OXYD_ROOT points to the complete local originals; ordinary package use has no Oxyd or i18x runtime dependency. generate.mjs writes 17 complete model sources. Only the additional comparison with the original translator and microJS2CS needs I18X_MODULE and JS2CS_MODULE.
+The reference workflow now uses the real Expand library function. OXYD_ROOT points to the complete local originals; ordinary package use has no Oxyd or i18x runtime dependency. generate.mjs writes 17 complete model sources. Only the additional comparison with the original translator and microJS2XXL needs I18X_MODULE and JS2CS_MODULE.
 
 ```javascript
 import { Expand } from 'gulp-mu-vary/core';
@@ -294,12 +294,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Development
 
@@ -337,7 +337,7 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-The default export of artifact.source is CreateModelClass(environment). It returns the constructor; new creates an instance. artifact.requirements lists actual engine symbols; artifact.staticBindings lists required class members supplied through environment.classStatics. Engine fields and methods enter through engine.properties, engine.finalProperties and engine.methods. Missing libraries or bindings fail explicitly. Generation executes no model code; load only trusted generated code. Type metadata and original sources remain available to microJS2CS; C# conversion is not claimed.
+The default export of artifact.source is CreateModelClass(environment). It returns the constructor; new creates an instance. artifact.requirements lists actual engine symbols; artifact.staticBindings lists required class members supplied through environment.classStatics. Engine fields and methods enter through engine.properties, engine.finalProperties and engine.methods. Missing libraries or bindings fail explicitly. Generation executes no model code; load only trusted generated code. Type metadata and original sources remain available to microJS2XXL; C# conversion is not claimed.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 
@@ -398,7 +398,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-Die Originalreihenfolge entsteht durch wiederholte Scans. Bei Properties gewinnt die letzte vollständige Deklaration, bei Konfigurationen die erste in Eingabereihenfolge. Methoden bleiben modellqualifiziert; Basismethoden werden nicht automatisch zusätzlich aufgerufen. Das Ergebnis enthält Tabellen und Dispatch-Quelltext für den Host. Ressourcenladen, konkrete Engine-Dienste, i18x und microJS2CS bleiben separate Stufen.
+Die Originalreihenfolge entsteht durch wiederholte Scans. Bei Properties gewinnt die letzte vollständige Deklaration, bei Konfigurationen die erste in Eingabereihenfolge. Methoden bleiben modellqualifiziert; Basismethoden werden nicht automatisch zusätzlich aufgerufen. Das Ergebnis enthält Tabellen und Dispatch-Quelltext für den Host. Ressourcenladen, konkrete Engine-Dienste, i18x und microJS2XXL bleiben separate Stufen.
 
 Der Core hat keine Laufzeitabhängigkeiten; der separate Modellquelltext-Parser verwendet Acorn. [Vollständiges Originalbeispiel und Vergleich](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -555,7 +555,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### Kombination mit gulp-mu-build-filter und microJS2CS
+#### Kombination mit gulp-mu-build-filter und microJS2XXL
 
 Die originale MoveRoll-Methode enthält `/*#double*/`, einen UCS-Block und C#-Syntax innerhalb dieses Kommentarblocks. Nach der Modellgenerierung kann der Zielzweig ausgewählt werden. Typmetadaten dürfen nicht vor dem Konverter entfernt werden. gulp-mu-build-filter 2.0.8 entfernt den UCS-Block für WJS und erhält ihn für UCS mit `####C####`-Präfixen. Diese Ausgabe ist noch kein kompilierbares C# und kann nicht unverändert als JavaScript-Funktion importiert werden.
 
@@ -581,7 +581,7 @@ MoveRoll:function(){
 },
 ```
 
-Zusätzlich entfernt remove in Version 2.0.8 die Typmarker wie `/*#double*/`. Die annotierte, expandierte Quelle muss deshalb separat für microJS2CS erhalten bleiben; die Filterausgabe allein genügt nicht.
+Zusätzlich entfernt remove in Version 2.0.8 die Typmarker wie `/*#double*/`. Die annotierte, expandierte Quelle muss deshalb separat für microJS2XXL erhalten bleiben; die Filterausgabe allein genügt nicht.
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -597,7 +597,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 Die unten gezeigte ConvertMethod-Übergabe verwendet die unveränderten, erzeugten Originalmethoden. microJS2CS 0.1.0 meldet derzeit für OnConfig und OnIntoLife `UNSUPPORTED_SHARED_BODY`. Der Konverter ist noch in Arbeit: Die Beispiele werden deshalb nicht vereinfacht. Die benötigten Erweiterungen und Original-Prüffälle sind in docs/integrations/microjs2cs-follow-up.md festgehalten. Ein erfolgreicher C#-Build wird noch nicht behauptet.
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -615,7 +615,7 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### Referenzlauf und Ergebnisse
 
-Der Referenzlauf verwendet jetzt die echte Bibliotheksfunktion Expand. OXYD_ROOT verweist auf die vollständigen lokalen Originale; die normale Paketnutzung benötigt weder Oxyd noch i18x als Laufzeitabhängigkeit. generate.mjs schreibt 17 vollständige Modellquellen. Nur der zusätzliche Vergleich mit dem ursprünglichen Übersetzer und microJS2CS benötigt I18X_MODULE und JS2CS_MODULE.
+Der Referenzlauf verwendet jetzt die echte Bibliotheksfunktion Expand. OXYD_ROOT verweist auf die vollständigen lokalen Originale; die normale Paketnutzung benötigt weder Oxyd noch i18x als Laufzeitabhängigkeit. generate.mjs schreibt 17 vollständige Modellquellen. Nur der zusätzliche Vergleich mit dem ursprünglichen Übersetzer und microJS2XXL benötigt I18X_MODULE und JS2CS_MODULE.
 
 ```javascript
 import { Expand } from 'gulp-mu-vary/core';
@@ -629,12 +629,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Entwicklung
 
@@ -672,7 +672,7 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-Der Default-Export von artifact.source ist CreateModelClass(environment). Er liefert den Konstruktor; new erzeugt eine Instanz. artifact.requirements nennt echte Engine-Symbole, artifact.staticBindings benötigte Klassenmitglieder für environment.classStatics. Engine-Felder und -Methoden kommen über engine.properties, engine.finalProperties und engine.methods. Fehlende Bibliotheken oder Bindungen führen zu Fehlern. Die Erzeugung führt keinen Modellcode aus; lade nur vertrauenswürdigen erzeugten Code. Typmetadaten und Originalquellen bleiben für microJS2CS erhalten; eine C#-Übersetzung wird nicht behauptet.
+Der Default-Export von artifact.source ist CreateModelClass(environment). Er liefert den Konstruktor; new erzeugt eine Instanz. artifact.requirements nennt echte Engine-Symbole, artifact.staticBindings benötigte Klassenmitglieder für environment.classStatics. Engine-Felder und -Methoden kommen über engine.properties, engine.finalProperties und engine.methods. Fehlende Bibliotheken oder Bindungen führen zu Fehlern. Die Erzeugung führt keinen Modellcode aus; lade nur vertrauenswürdigen erzeugten Code. Typmetadaten und Originalquellen bleiben für microJS2XXL erhalten; eine C#-Übersetzung wird nicht behauptet.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 
@@ -733,7 +733,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-L’ordre original résulte de parcours répétés. La dernière déclaration complète gagne pour les propriétés ; la première dans l’ordre d’entrée gagne pour les configurations. Les méthodes gardent leur nom qualifié par modèle, sans appel implicite des méthodes de base. Le résultat fournit des tables et le code de dispatch à l’hôte. Chargement des ressources, services concrets du moteur, i18x et microJS2CS restent séparés.
+L’ordre original résulte de parcours répétés. La dernière déclaration complète gagne pour les propriétés ; la première dans l’ordre d’entrée gagne pour les configurations. Les méthodes gardent leur nom qualifié par modèle, sans appel implicite des méthodes de base. Le résultat fournit des tables et le code de dispatch à l’hôte. Chargement des ressources, services concrets du moteur, i18x et microJS2XXL restent séparés.
 
 Le cœur n’a pas de dépendances d’exécution ; le parseur séparé de sources de modèles utilise Acorn. [Exemple original complet et comparaison](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -890,7 +890,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### Combinaison avec build-filter et microJS2CS
+#### Combinaison avec build-filter et microJS2XXL
 
 MoveRoll conserve ses annotations de types et son bloc UCS original. Le filtre 2.0.8 supprime ce bloc pour WJS et le conserve pour UCS avec des préfixes ####C#### : ce n’est pas encore du C# compilable.
 
@@ -916,7 +916,7 @@ MoveRoll:function(){
 },
 ```
 
-Le mode remove de la version 2.0.8 supprime aussi les annotations comme `/*#double*/`. Conservez séparément la source développée avec ses types pour microJS2CS.
+Le mode remove de la version 2.0.8 supprime aussi les annotations comme `/*#double*/`. Conservez séparément la source développée avec ses types pour microJS2XXL.
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -932,7 +932,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 microJS2CS 0.1.0 refuse actuellement OnConfig et OnIntoLife avec UNSUPPORTED_SHARED_BODY. Le convertisseur est inachevé ; les extensions nécessaires sont consignées dans docs/integrations/microjs2cs-follow-up.md, sans simplifier les originaux.
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -964,12 +964,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Développement
 
@@ -1007,7 +1007,7 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-L’export par défaut de artifact.source est CreateModelClass(environment), qui renvoie le constructeur. new crée une instance. artifact.requirements indique les symboles du moteur ; artifact.staticBindings indique les membres fournis par environment.classStatics. Les champs et méthodes du moteur passent par engine.properties, engine.finalProperties et engine.methods. Une bibliothèque ou liaison manquante provoque une erreur. La génération n’exécute aucun code de modèle ; ne chargez que du code généré fiable. Les métadonnées de types et sources originales restent disponibles pour microJS2CS ; la conversion C# n’est pas déclarée fonctionnelle.
+L’export par défaut de artifact.source est CreateModelClass(environment), qui renvoie le constructeur. new crée une instance. artifact.requirements indique les symboles du moteur ; artifact.staticBindings indique les membres fournis par environment.classStatics. Les champs et méthodes du moteur passent par engine.properties, engine.finalProperties et engine.methods. Une bibliothèque ou liaison manquante provoque une erreur. La génération n’exécute aucun code de modèle ; ne chargez que du code généré fiable. Les métadonnées de types et sources originales restent disponibles pour microJS2XXL ; la conversion C# n’est pas déclarée fonctionnelle.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 
@@ -1068,7 +1068,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-El orden original usa recorridos repetidos. En propiedades gana la última declaración completa; en configuraciones gana la primera según el orden de entrada. Los métodos conservan nombres cualificados por modelo, sin llamadas implícitas a métodos base. El resultado contiene tablas y código de despacho para el anfitrión. La carga de recursos, servicios concretos del motor, i18x y microJS2CS siguen siendo etapas separadas.
+El orden original usa recorridos repetidos. En propiedades gana la última declaración completa; en configuraciones gana la primera según el orden de entrada. Los métodos conservan nombres cualificados por modelo, sin llamadas implícitas a métodos base. El resultado contiene tablas y código de despacho para el anfitrión. La carga de recursos, servicios concretos del motor, i18x y microJS2XXL siguen siendo etapas separadas.
 
 El núcleo no tiene dependencias de ejecución; el analizador separado de fuentes de modelos utiliza Acorn. [Ejemplo original completo y comparación](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -1225,7 +1225,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### Combinación con build-filter y microJS2CS
+#### Combinación con build-filter y microJS2XXL
 
 MoveRoll conserva sus tipos y el bloque UCS original. El filtro 2.0.8 elimina ese bloque para WJS y lo conserva para UCS con prefijos ####C####; todavía no es C# compilable.
 
@@ -1251,7 +1251,7 @@ MoveRoll:function(){
 },
 ```
 
-El modo remove de la versión 2.0.8 también elimina anotaciones como `/*#double*/`. Conserve por separado la fuente expandida con sus tipos para microJS2CS.
+El modo remove de la versión 2.0.8 también elimina anotaciones como `/*#double*/`. Conserve por separado la fuente expandida con sus tipos para microJS2XXL.
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -1267,7 +1267,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 microJS2CS 0.1.0 rechaza OnConfig y OnIntoLife con UNSUPPORTED_SHARED_BODY. El convertidor sigue en desarrollo; los cambios pendientes figuran en docs/integrations/microjs2cs-follow-up.md. No se simplifican los originales.
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -1299,12 +1299,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Desarrollo
 
@@ -1342,7 +1342,7 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-La exportación predeterminada de artifact.source es CreateModelClass(environment), que devuelve el constructor. new crea una instancia. artifact.requirements enumera símbolos del motor; artifact.staticBindings enumera miembros proporcionados mediante environment.classStatics. Los campos y métodos del motor se aportan mediante engine.properties, engine.finalProperties y engine.methods. Las bibliotecas o enlaces ausentes generan errores. La generación no ejecuta código de modelos; cargue solo código generado de confianza. Los metadatos de tipos y fuentes originales siguen disponibles para microJS2CS; no se afirma que la conversión C# esté terminada.
+La exportación predeterminada de artifact.source es CreateModelClass(environment), que devuelve el constructor. new crea una instancia. artifact.requirements enumera símbolos del motor; artifact.staticBindings enumera miembros proporcionados mediante environment.classStatics. Los campos y métodos del motor se aportan mediante engine.properties, engine.finalProperties y engine.methods. Las bibliotecas o enlaces ausentes generan errores. La generación no ejecuta código de modelos; cargue solo código generado de confianza. Los metadatos de tipos y fuentes originales siguen disponibles para microJS2XXL; no se afirma que la conversión C# esté terminada.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 
@@ -1403,7 +1403,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-Исходный порядок получается повторными проходами. Для свойств побеждает последнее полное объявление, для конфигураций — первое во входном порядке. Имена методов сохраняют префикс модели; методы баз не вызываются автоматически. Результат содержит таблицы и исходный код диспетчеризации для приложения. Загрузка ресурсов, конкретные службы движка, i18x и microJS2CS остаются отдельными этапами.
+Исходный порядок получается повторными проходами. Для свойств побеждает последнее полное объявление, для конфигураций — первое во входном порядке. Имена методов сохраняют префикс модели; методы баз не вызываются автоматически. Результат содержит таблицы и исходный код диспетчеризации для приложения. Загрузка ресурсов, конкретные службы движка, i18x и microJS2XXL остаются отдельными этапами.
 
 Ядро не имеет зависимостей времени исполнения; отдельный парсер исходников моделей использует Acorn. [Полный оригинальный пример и сравнение](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -1560,7 +1560,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### Сочетание build-filter и microJS2CS
+#### Сочетание build-filter и microJS2XXL
 
 MoveRoll сохраняет аннотации типов и исходный блок UCS. Фильтр 2.0.8 удаляет блок для WJS и сохраняет для UCS с префиксами ####C####; это ещё не компилируемый C#.
 
@@ -1586,7 +1586,7 @@ MoveRoll:function(){
 },
 ```
 
-Режим remove версии 2.0.8 также удаляет аннотации вроде `/*#double*/`. Для microJS2CS необходимо отдельно сохранить развёрнутый исходник с типами.
+Режим remove версии 2.0.8 также удаляет аннотации вроде `/*#double*/`. Для microJS2XXL необходимо отдельно сохранить развёрнутый исходник с типами.
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -1602,7 +1602,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 microJS2CS 0.1.0 пока отклоняет OnConfig и OnIntoLife с UNSUPPORTED_SHARED_BODY. Конвертер не завершён; необходимые доработки записаны в docs/integrations/microjs2cs-follow-up.md. Оригинальные методы не упрощаются.
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -1634,12 +1634,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### Разработка
 
@@ -1677,7 +1677,7 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-Экспорт по умолчанию artifact.source — CreateModelClass(environment), возвращающий конструктор. new создаёт экземпляр. artifact.requirements перечисляет символы движка; artifact.staticBindings — члены класса для environment.classStatics. Поля и методы движка передаются через engine.properties, engine.finalProperties и engine.methods. Отсутствие библиотеки или привязки вызывает ошибку. Генератор не исполняет код моделей; загружайте только доверенный сгенерированный код. Метаданные типов и оригинальные исходники сохраняются для microJS2CS; работоспособная конвертация в C# не заявляется.
+Экспорт по умолчанию artifact.source — CreateModelClass(environment), возвращающий конструктор. new создаёт экземпляр. artifact.requirements перечисляет символы движка; artifact.staticBindings — члены класса для environment.classStatics. Поля и методы движка передаются через engine.properties, engine.finalProperties и engine.methods. Отсутствие библиотеки или привязки вызывает ошибку. Генератор не исполняет код моделей; загружайте только доверенный сгенерированный код. Метаданные типов и оригинальные исходники сохраняются для microJS2XXL; работоспособная конвертация в C# не заявляется.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 
@@ -1738,7 +1738,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-元の順序は反復走査で求めます。プロパティは最後の宣言全体、設定は入力順で最初の宣言を採用します。メソッド名はモデル名で修飾され、基底メソッドの自動呼び出しは行いません。結果にはホスト用のテーブルとディスパッチソースが含まれます。リソース読み込み、具体的なエンジンサービス、i18x、microJS2CSは別の段階です。
+元の順序は反復走査で求めます。プロパティは最後の宣言全体、設定は入力順で最初の宣言を採用します。メソッド名はモデル名で修飾され、基底メソッドの自動呼び出しは行いません。結果にはホスト用のテーブルとディスパッチソースが含まれます。リソース読み込み、具体的なエンジンサービス、i18x、microJS2XXLは別の段階です。
 
 コアに実行時依存はありません。独立したモデルソースパーサーはAcornを使用します。 [完全なオリジナル例と比較](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -1895,7 +1895,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### build-filter と microJS2CS の組み合わせ
+#### build-filter と microJS2XXL の組み合わせ
 
 MoveRoll の型注釈と元の UCS ブロックを保持します。フィルター2.0.8は WJS ではブロックを除去し、UCS では ####C#### 接頭辞付きで残します。この出力はまだコンパイル可能な C# ではありません。
 
@@ -1921,7 +1921,7 @@ MoveRoll:function(){
 },
 ```
 
-バージョン2.0.8の remove モードは `/*#double*/` などの型注釈も除去します。microJS2CS 用には型注釈を含む展開済みソースを別途保持してください。
+バージョン2.0.8の remove モードは `/*#double*/` などの型注釈も除去します。microJS2XXL 用には型注釈を含む展開済みソースを別途保持してください。
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -1937,7 +1937,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 microJS2CS 0.1.0 は現時点で OnConfig と OnIntoLife を UNSUPPORTED_SHARED_BODY で拒否します。コンバーターは開発中です。必要な対応は docs/integrations/microjs2cs-follow-up.md に記録し、原典を簡略化しません。
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -1969,12 +1969,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### 開発
 
@@ -2012,7 +2012,7 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-artifact.sourceのデフォルトエクスポートCreateModelClass(environment)はコンストラクターを返し、newでインスタンスを作成します。artifact.requirementsはエンジンのシンボル、artifact.staticBindingsはenvironment.classStaticsに必要なクラスメンバーを示します。エンジンのフィールドとメソッドはengine.properties、engine.finalProperties、engine.methodsから指定します。ライブラリやバインディングが欠けるとエラーになります。生成時にモデルコードは実行しません。信頼できる生成コードだけを読み込んでください。型メタデータと元のソースはmicroJS2CS用に保持しますが、C#変換の完成は主張しません。
+artifact.sourceのデフォルトエクスポートCreateModelClass(environment)はコンストラクターを返し、newでインスタンスを作成します。artifact.requirementsはエンジンのシンボル、artifact.staticBindingsはenvironment.classStaticsに必要なクラスメンバーを示します。エンジンのフィールドとメソッドはengine.properties、engine.finalProperties、engine.methodsから指定します。ライブラリやバインディングが欠けるとエラーになります。生成時にモデルコードは実行しません。信頼できる生成コードだけを読み込んでください。型メタデータと元のソースはmicroJS2XXL用に保持しますが、C#変換の完成は主張しません。
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 
@@ -2073,7 +2073,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-원본 순서는 반복 탐색으로 결정됩니다. 속성은 마지막 선언 전체를, 설정은 입력 순서의 첫 선언을 사용합니다. 메서드는 모델 이름으로 한정되며 기반 메서드를 자동 호출하지 않습니다. 결과에는 호스트용 테이블과 디스패치 소스가 포함됩니다. 리소스 로딩, 구체적인 엔진 서비스, i18x 및 microJS2CS는 별도 단계입니다.
+원본 순서는 반복 탐색으로 결정됩니다. 속성은 마지막 선언 전체를, 설정은 입력 순서의 첫 선언을 사용합니다. 메서드는 모델 이름으로 한정되며 기반 메서드를 자동 호출하지 않습니다. 결과에는 호스트용 테이블과 디스패치 소스가 포함됩니다. 리소스 로딩, 구체적인 엔진 서비스, i18x 및 microJS2XXL는 별도 단계입니다.
 
 코어에는 런타임 의존성이 없으며 별도 모델 소스 파서는 Acorn을 사용합니다. [완전한 원본 예제 및 비교](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -2230,7 +2230,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### build-filter와 microJS2CS 조합
+#### build-filter와 microJS2XXL 조합
 
 MoveRoll의 형식 주석과 원본 UCS 블록을 유지합니다. 필터 2.0.8은 WJS에서 블록을 제거하고 UCS에서는 ####C#### 접두사와 함께 남깁니다. 아직 컴파일 가능한 C#이 아닙니다.
 
@@ -2256,7 +2256,7 @@ MoveRoll:function(){
 },
 ```
 
-2.0.8의 remove 모드는 `/*#double*/` 같은 형식 주석도 제거합니다. microJS2CS용으로 형식 주석이 있는 확장 소스를 별도로 보존해야 합니다.
+2.0.8의 remove 모드는 `/*#double*/` 같은 형식 주석도 제거합니다. microJS2XXL용으로 형식 주석이 있는 확장 소스를 별도로 보존해야 합니다.
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -2272,7 +2272,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 microJS2CS 0.1.0은 현재 OnConfig와 OnIntoLife를 UNSUPPORTED_SHARED_BODY로 거부합니다. 변환기는 개발 중이며 필요한 후속 작업은 docs/integrations/microjs2cs-follow-up.md에 기록합니다. 원본 메서드는 단순화하지 않습니다.
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -2304,12 +2304,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### 개발
 
@@ -2347,7 +2347,7 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-artifact.source의 기본 내보내기인 CreateModelClass(environment)는 생성자를 반환하며 new로 인스턴스를 만듭니다. artifact.requirements는 엔진 심볼을, artifact.staticBindings는 environment.classStatics에 필요한 클래스 멤버를 나타냅니다. 엔진 필드와 메서드는 engine.properties, engine.finalProperties 및 engine.methods로 제공합니다. 라이브러리나 바인딩이 없으면 오류가 발생합니다. 생성 중에는 모델 코드를 실행하지 않으며 신뢰할 수 있는 생성 코드만 로드해야 합니다. 형식 메타데이터와 원본 소스는 microJS2CS를 위해 유지하지만 C# 변환의 완성을 주장하지 않습니다.
+artifact.source의 기본 내보내기인 CreateModelClass(environment)는 생성자를 반환하며 new로 인스턴스를 만듭니다. artifact.requirements는 엔진 심볼을, artifact.staticBindings는 environment.classStatics에 필요한 클래스 멤버를 나타냅니다. 엔진 필드와 메서드는 engine.properties, engine.finalProperties 및 engine.methods로 제공합니다. 라이브러리나 바인딩이 없으면 오류가 발생합니다. 생성 중에는 모델 코드를 실행하지 않으며 신뢰할 수 있는 생성 코드만 로드해야 합니다. 형식 메타데이터와 원본 소스는 microJS2XXL를 위해 유지하지만 C# 변환의 완성을 주장하지 않습니다.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 
@@ -2408,7 +2408,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-原始顺序通过重复扫描确定。属性采用最后一次完整声明；配置采用输入顺序中的首次声明。方法保留带模型前缀的名称，不会自动调用基类方法。结果包含供宿主使用的表和分派源码。资源加载、具体引擎服务、i18x 和 microJS2CS 仍是独立阶段。
+原始顺序通过重复扫描确定。属性采用最后一次完整声明；配置采用输入顺序中的首次声明。方法保留带模型前缀的名称，不会自动调用基类方法。结果包含供宿主使用的表和分派源码。资源加载、具体引擎服务、i18x 和 microJS2XXL 仍是独立阶段。
 
 核心没有运行时依赖；独立的模型源码解析器使用 Acorn。 [完整原始示例和对比](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -2565,7 +2565,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### 结合 build-filter 与 microJS2CS
+#### 结合 build-filter 与 microJS2XXL
 
 保留 MoveRoll 的类型注释和原始 UCS 块。过滤器 2.0.8 在 WJS 下移除该块，在 UCS 下保留并添加 ####C#### 前缀；此输出尚不是可编译的 C#。
 
@@ -2591,7 +2591,7 @@ MoveRoll:function(){
 },
 ```
 
-2.0.8 的 remove 模式还会删除 `/*#double*/` 等类型注释，因此必须为 microJS2CS 单独保留带注释的展开源码。
+2.0.8 的 remove 模式还会删除 `/*#double*/` 等类型注释，因此必须为 microJS2XXL 单独保留带注释的展开源码。
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -2607,7 +2607,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 microJS2CS 0.1.0 目前对 OnConfig 和 OnIntoLife 返回 UNSUPPORTED_SHARED_BODY。转换器尚未完成；所需后续工作记录在 docs/integrations/microjs2cs-follow-up.md，不简化原始方法。
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -2639,12 +2639,12 @@ console.log(models.NGPlayerMarbleRedActor);
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ### 开发
 
@@ -2682,7 +2682,7 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-artifact.source 的默认导出 CreateModelClass(environment) 返回构造函数，使用 new 创建实例。artifact.requirements 列出引擎符号；artifact.staticBindings 列出应由 environment.classStatics 提供的类成员。引擎字段和方法通过 engine.properties、engine.finalProperties 和 engine.methods 提供。缺少库或绑定时会明确报错。生成阶段不会执行模型代码；只加载可信的生成代码。类型元数据和原始源码保留供 microJS2CS 使用，但不宣称 C# 转换已完成。
+artifact.source 的默认导出 CreateModelClass(environment) 返回构造函数，使用 new 创建实例。artifact.requirements 列出引擎符号；artifact.staticBindings 列出应由 environment.classStatics 提供的类成员。引擎字段和方法通过 engine.properties、engine.finalProperties 和 engine.methods 提供。缺少库或绑定时会明确报错。生成阶段不会执行模型代码；只加载可信的生成代码。类型元数据和原始源码保留供 microJS2XXL 使用，但不宣称 C# 转换已完成。
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 

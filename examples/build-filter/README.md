@@ -4,4 +4,4 @@ First run the [original generation workflow](../generation/README.md). Then run 
 
 Gulp stream: `npx gulp --gulpfile examples/build-filter/gulpfile.mjs BuildWJS`.
 
-The UCS result contains ####C#### prefixes from gulp-mu-build-filter 2.0.8. The required converter handoff is tracked in [microJS2CS follow-up](../../docs/integrations/microjs2cs-follow-up.md). No synthetic object JSON is generated.
+The UCS result contains ####C#### prefixes from gulp-mu-build-filter 2.0.8. The required converter handoff is tracked in [microJS2XXL follow-up](../../docs/integrations/microjs2cs-follow-up.md). No synthetic object JSON is generated.

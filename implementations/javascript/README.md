@@ -61,7 +61,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-Die Originalreihenfolge entsteht durch wiederholte Scans. Bei Properties gewinnt die letzte vollständige Deklaration, bei Konfigurationen die erste in Eingabereihenfolge. Methoden bleiben modellqualifiziert; Basismethoden werden nicht automatisch zusätzlich aufgerufen. Das Ergebnis enthält Tabellen und Dispatch-Quelltext für den Host. Ressourcenladen, konkrete Engine-Dienste, i18x und microJS2CS bleiben separate Stufen.
+Die Originalreihenfolge entsteht durch wiederholte Scans. Bei Properties gewinnt die letzte vollständige Deklaration, bei Konfigurationen die erste in Eingabereihenfolge. Methoden bleiben modellqualifiziert; Basismethoden werden nicht automatisch zusätzlich aufgerufen. Das Ergebnis enthält Tabellen und Dispatch-Quelltext für den Host. Ressourcenladen, konkrete Engine-Dienste, i18x und microJS2XXL bleiben separate Stufen.
 
 Der Core hat keine Laufzeitabhängigkeiten; der separate Modellquelltext-Parser verwendet Acorn. [Vollständiges Originalbeispiel und Vergleich](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -188,9 +188,9 @@ Fehlende Parameter sind standardmäßig Fehler; `missing:'empty'` (CLI: `--missi
 
 Grenzen können über Optionen gesenkt werden: `maxInput` 8.000.000 Zeichen, `maxOutput` 8.000.000 je Modell, `maxTotalOutput` 64.000.000, `maxModels` 10.000 und `maxDepth` 64. Gezählt werden UTF-16-Codeeinheiten von JavaScript. Erzeugter Code ist ein Artefakt: Lade ihn nur aus vertrauenswürdigen Vorlagen und Parametern. Die Expansion löst keine Modellvererbung auf und prüft keine Spielengine-Verweise.
 
-### build-filter und microJS2CS
+### build-filter und microJS2XXL
 
-Bewahre die annotierte Expansion für microJS2CS auf. `gulp-mu-build-filter` kann Zielzweige auswählen, entfernt jedoch in Version 2.0.8 im Modus `remove` Typannotationen und ergänzt bei UCS-Code `####C####`. Seine Ausgabe ersetzt daher nicht unmittelbar den annotierten Konvertereingang. Das noch unfertige microJS2CS 0.1.0 weist die originalen Methoden `OnConfig` und `OnIntoLife` mit `UNSUPPORTED_SHARED_BODY` ab; die nötigen [Nacharbeiten sind im Repository vorgemerkt](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md). Dieses Paket erzeugt Methodenquelltext; es behauptet keine C#-Kompilation und enthält keine C#-/PHP-/C++-Ports.
+Bewahre die annotierte Expansion für microJS2XXL auf. `gulp-mu-build-filter` kann Zielzweige auswählen, entfernt jedoch in Version 2.0.8 im Modus `remove` Typannotationen und ergänzt bei UCS-Code `####C####`. Seine Ausgabe ersetzt daher nicht unmittelbar den annotierten Konvertereingang. Das noch unfertige microJS2CS 0.1.0 weist die originalen Methoden `OnConfig` und `OnIntoLife` mit `UNSUPPORTED_SHARED_BODY` ab; die nötigen [Nacharbeiten sind im Repository vorgemerkt](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md). Dieses Paket erzeugt Methodenquelltext; es behauptet keine C#-Kompilation und enthält keine C#-/PHP-/C++-Ports.
 
 ### Allgemeine Klassenerzeugung
 
@@ -208,7 +208,7 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-Der Default-Export von artifact.source ist CreateModelClass(environment). Er liefert den Konstruktor; new erzeugt eine Instanz. artifact.requirements nennt echte Engine-Symbole, artifact.staticBindings benötigte Klassenmitglieder für environment.classStatics. Engine-Felder und -Methoden kommen über engine.properties, engine.finalProperties und engine.methods. Fehlende Bibliotheken oder Bindungen führen zu Fehlern. Die Erzeugung führt keinen Modellcode aus; lade nur vertrauenswürdigen erzeugten Code. Typmetadaten und Originalquellen bleiben für microJS2CS erhalten; eine C#-Übersetzung wird nicht behauptet.
+Der Default-Export von artifact.source ist CreateModelClass(environment). Er liefert den Konstruktor; new erzeugt eine Instanz. artifact.requirements nennt echte Engine-Symbole, artifact.staticBindings benötigte Klassenmitglieder für environment.classStatics. Engine-Felder und -Methoden kommen über engine.properties, engine.finalProperties und engine.methods. Fehlende Bibliotheken oder Bindungen führen zu Fehlern. Die Erzeugung führt keinen Modellcode aus; lade nur vertrauenswürdigen erzeugten Code. Typmetadaten und Originalquellen bleiben für microJS2XXL erhalten; eine C#-Übersetzung wird nicht behauptet.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)
 
@@ -263,7 +263,7 @@ function ComposeOriginalMarbles(sourcesById) {
 }
 ```
 
-Original ordering uses repeated scans. Properties use the last complete declaration; configurations use the first declaration in input order. Methods retain model-qualified names; base methods are not implicitly called. The result contains tables and dispatch source for the host. Resource loading, concrete engine services, i18x and microJS2CS remain separate stages.
+Original ordering uses repeated scans. Properties use the last complete declaration; configurations use the first declaration in input order. Methods retain model-qualified names; base methods are not implicitly called. The result contains tables and dispatch source for the host. Resource loading, concrete engine services, i18x and microJS2XXL remain separate stages.
 
 The core has no runtime dependencies; the separate model-source parser uses Acorn. [Complete original example and comparison](https://github.com/mamekudz/microVary/tree/main/examples/inheritance) · [API](https://github.com/mamekudz/microVary/blob/main/spec/inheritance-v1.md).
 
@@ -390,9 +390,9 @@ Missing parameters are errors by default; `missing:'empty'` (CLI: `--missing emp
 
 Limits can be lowered through options: `maxInput` 8,000,000 characters, `maxOutput` 8,000,000 per model, `maxTotalOutput` 64,000,000, `maxModels` 10,000 and `maxDepth` 64. Limits count JavaScript UTF-16 code units. Generated code is an artifact: only load it when its templates and parameter sources are trusted. Expanding a model does not resolve its inheritance or validate its game-engine references.
 
-### build-filter and microJS2CS
+### build-filter and microJS2XXL
 
-Keep the annotated expansion for microJS2CS. `gulp-mu-build-filter` can select target branches, but version 2.0.8 strips type annotations in `remove` mode and adds `####C####` for UCS code. Its output is not a direct replacement for annotated converter input. The unfinished microJS2CS 0.1.0 rejects the original `OnConfig` and `OnIntoLife` with `UNSUPPORTED_SHARED_BODY`; follow-up work is [tracked in the repository](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md). This package generates method source; it does not claim C# compilation or provide the C#/PHP/C++ ports.
+Keep the annotated expansion for microJS2XXL. `gulp-mu-build-filter` can select target branches, but version 2.0.8 strips type annotations in `remove` mode and adds `####C####` for UCS code. Its output is not a direct replacement for annotated converter input. The unfinished microJS2CS 0.1.0 rejects the original `OnConfig` and `OnIntoLife` with `UNSUPPORTED_SHARED_BODY`; follow-up work is [tracked in the repository](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md). This package generates method source; it does not claim C# compilation or provide the C#/PHP/C++ ports.
 
 ### General class generation
 
@@ -410,6 +410,6 @@ function BuildOriginalClass(sourcesById, libraries, modelIds, engine, series) {
 }
 ```
 
-The default export of artifact.source is CreateModelClass(environment). It returns the constructor; new creates an instance. artifact.requirements lists actual engine symbols; artifact.staticBindings lists required class members supplied through environment.classStatics. Engine fields and methods enter through engine.properties, engine.finalProperties and engine.methods. Missing libraries or bindings fail explicitly. Generation executes no model code; load only trusted generated code. Type metadata and original sources remain available to microJS2CS; C# conversion is not claimed.
+The default export of artifact.source is CreateModelClass(environment). It returns the constructor; new creates an instance. artifact.requirements lists actual engine symbols; artifact.staticBindings lists required class members supplied through environment.classStatics. Engine fields and methods enter through engine.properties, engine.finalProperties and engine.methods. Missing libraries or bindings fail explicitly. Generation executes no model code; load only trusted generated code. Type metadata and original sources remain available to microJS2XXL; C# conversion is not claimed.
 
 [Original class example](https://github.com/mamekudz/microVary/blob/main/examples/inheritance/README.md) · [API](https://github.com/mamekudz/microVary/blob/main/spec/class-v1.md)

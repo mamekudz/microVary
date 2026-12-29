@@ -138,7 +138,7 @@ const label = registered.i18xTrans({}, "en-US");
 // A scanner of literal source strings alone cannot discover every generated phrase.
 ```
 
-#### Kombination mit gulp-mu-build-filter und microJS2CS
+#### Kombination mit gulp-mu-build-filter und microJS2XXL
 
 Die originale MoveRoll-Methode enthält `/*#double*/`, einen UCS-Block und C#-Syntax innerhalb dieses Kommentarblocks. Nach der Modellgenerierung kann der Zielzweig ausgewählt werden. Typmetadaten dürfen nicht vor dem Konverter entfernt werden. gulp-mu-build-filter 2.0.8 entfernt den UCS-Block für WJS und erhält ihn für UCS mit `####C####`-Präfixen. Diese Ausgabe ist noch kein kompilierbares C# und kann nicht unverändert als JavaScript-Funktion importiert werden.
 
@@ -164,7 +164,7 @@ MoveRoll:function(){
 },
 ```
 
-Zusätzlich entfernt remove in Version 2.0.8 die Typmarker wie `/*#double*/`. Die annotierte, expandierte Quelle muss deshalb separat für microJS2CS erhalten bleiben; die Filterausgabe allein genügt nicht.
+Zusätzlich entfernt remove in Version 2.0.8 die Typmarker wie `/*#double*/`. Die annotierte, expandierte Quelle muss deshalb separat für microJS2XXL erhalten bleiben; die Filterausgabe allein genügt nicht.
 
 ```javascript
 import Filter from 'gulp-mu-build-filter';
@@ -180,7 +180,7 @@ const ucs = Filter({text: source, mode: 'remove', unityvariants: ['UCS']});
 Die unten gezeigte ConvertMethod-Übergabe verwendet die unveränderten, erzeugten Originalmethoden. microJS2CS 0.1.0 meldet derzeit für OnConfig und OnIntoLife `UNSUPPORTED_SHARED_BODY`. Der Konverter ist noch in Arbeit: Die Beispiele werden deshalb nicht vereinfacht. Die benötigten Erweiterungen und Original-Prüffälle sind in docs/integrations/microjs2cs-follow-up.md festgehalten. Ein erfolgreicher C#-Build wird noch nicht behauptet.
 
 ```javascript
-import { ConvertMethod } from 'gulp-mu-js2cs';
+import { ConvertMethod } from 'gulp-mu-js2xxl';
 import { OnConfig, OnIntoLife } from './build/examples/generation/original-methods.mjs';
 
 // Methods are defined, not invoked. No game globals are evaluated here.
@@ -198,17 +198,17 @@ for (const [name, method] of Object.entries({OnConfig, OnIntoLife})) {
 
 #### Referenzlauf und Ergebnisse
 
-Der Referenzlauf verwendet jetzt die echte Bibliotheksfunktion Expand. OXYD_ROOT verweist auf die vollständigen lokalen Originale; die normale Paketnutzung benötigt weder Oxyd noch i18x als Laufzeitabhängigkeit. generate.mjs schreibt 17 vollständige Modellquellen. Nur der zusätzliche Vergleich mit dem ursprünglichen Übersetzer und microJS2CS benötigt I18X_MODULE und JS2CS_MODULE.
+Der Referenzlauf verwendet jetzt die echte Bibliotheksfunktion Expand. OXYD_ROOT verweist auf die vollständigen lokalen Originale; die normale Paketnutzung benötigt weder Oxyd noch i18x als Laufzeitabhängigkeit. generate.mjs schreibt 17 vollständige Modellquellen. Nur der zusätzliche Vergleich mit dem ursprünglichen Übersetzer und microJS2XXL benötigt I18X_MODULE und JS2CS_MODULE.
 
 ```powershell
 $env:OXYD_ROOT = 'C:/Projects/Oxyd'
 $env:I18X_MODULE = 'C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js'
-$env:JS2CS_MODULE = 'C:/Projects/microJS2CS/src/index.mjs'
+$env:JS2CS_MODULE = 'C:/Projects/microJS2XXL/src/index.mjs'
 node examples/generation/generate.mjs
 node examples/generation/verify-originals.mjs
 ```
 
-[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2CS follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
+[Generator & original sources](https://github.com/mamekudz/microVary/tree/main/examples/generation) · [microJS2XXL follow-up](https://github.com/mamekudz/microVary/blob/main/docs/integrations/microjs2cs-follow-up.md)
 
 ## Originaler Importer
 
@@ -252,7 +252,7 @@ function _MakeTemplateModels(_jsonTxt, _fileName, _file, _fileCTime = 0) {
 
 ## Ausführbarer Generierungscode
 
-Der Referenzlauf verwendet jetzt die echte Bibliotheksfunktion Expand. OXYD_ROOT verweist auf die vollständigen lokalen Originale; die normale Paketnutzung benötigt weder Oxyd noch i18x als Laufzeitabhängigkeit. generate.mjs schreibt 17 vollständige Modellquellen. Nur der zusätzliche Vergleich mit dem ursprünglichen Übersetzer und microJS2CS benötigt I18X_MODULE und JS2CS_MODULE.
+Der Referenzlauf verwendet jetzt die echte Bibliotheksfunktion Expand. OXYD_ROOT verweist auf die vollständigen lokalen Originale; die normale Paketnutzung benötigt weder Oxyd noch i18x als Laufzeitabhängigkeit. generate.mjs schreibt 17 vollständige Modellquellen. Nur der zusätzliche Vergleich mit dem ursprünglichen Übersetzer und microJS2XXL benötigt I18X_MODULE und JS2CS_MODULE.
 
 ```javascript
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -287,7 +287,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 
 ## Quellen und Nachweis
 
-Originale unter C:/Projects/Oxyd: dev/models/nextgeneration/NGPlayerMarbleActors/NGPlayerMarbleActors.ACT.modeltemplate.json; NGMetalPlatesFloors/NGMetalPlatesFloors.FLR.modeltemplate.json; libs/OxydDevelopment.js (_MakeTemplateModels, _MakeModel); libs/OxydFunctionParser.js; App_Code/OxydModels.cs (i18n.GetText). i18x: C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js. Konverter: C:/Projects/microJS2CS/src/index.mjs, Version 0.1.0. Originalausschnitte: ©1989–2022 Dongleware Verlags GmbH, Autor Meinolf Amekudzi, laut editInfo der Modelle. Sie behalten ihre ursprüngliche Rechtezuordnung. Keine Spielassets werden kopiert.
+Originale unter C:/Projects/Oxyd: dev/models/nextgeneration/NGPlayerMarbleActors/NGPlayerMarbleActors.ACT.modeltemplate.json; NGMetalPlatesFloors/NGMetalPlatesFloors.FLR.modeltemplate.json; libs/OxydDevelopment.js (_MakeTemplateModels, _MakeModel); libs/OxydFunctionParser.js; App_Code/OxydModels.cs (i18n.GetText). i18x: C:/Projects/i18xe/dev_node_modules/i18xe-sync/lib/i18x.js. Konverter: C:/Projects/microJS2XXL/src/index.mjs, Version 0.1.0. Originalausschnitte: ©1989–2022 Dongleware Verlags GmbH, Autor Meinolf Amekudzi, laut editInfo der Modelle. Sie behalten ihre ursprüngliche Rechtezuordnung. Keine Spielassets werden kopiert.
 
 Der Prüfbericht wird unter build/examples/generation/verification.json erzeugt. Er bestätigt 17 expandierte Modelle und geprüfte Referenzstellen, jedoch keinen ausgeführten Spielablauf und keinen kompilierten C#-Export.
 
